@@ -95,7 +95,9 @@ beforeAll(async () => {
   db = new pg.Client({ connectionString: u.toString() });
   await db.connect();
   await db.query(readFileSync(join(ROOT, "supabase/tests/shim.sql"), "utf8"));
-  await db.query(readFileSync(join(ROOT, "supabase/migrations/20261217000000_init.sql"), "utf8"));
+  for (const f of ["20261217000000_init.sql", "20261217010000_restore_users.sql"]) {
+    await db.query(readFileSync(join(ROOT, "supabase/migrations", f), "utf8"));
+  }
 
   coachId = await signUp({ display_name: "コーチ" }, { role: "coach" });
   coach2Id = await signUp({ display_name: "コーチ2" }, { role: "coach" });
@@ -262,6 +264,19 @@ describe("招待リンクと登録", () => {
     const t = await newInvite();
     const r = await admin("select count(*)::int as c from public.invites where token_hash = $1", [t]);
     expect(r.rows[0].c).toBe(0);
+  });
+});
+
+describe("バックアップからの復元", () => {
+  it("service_role の app_metadata.restore_profile なら招待なしで元の内容の受講者を作れる", async () => {
+    const id = await signUp({}, { restore_profile: { display_name: "復元 太郎", status: "suspended", is_minor: true, guardian_name: "保護者", guardian_contact: "p@example.com", consent_at: "2026-01-01T00:00:00Z", guardian_consent_at: "2026-01-01T00:00:00Z", created_at: "2026-01-01T00:00:00Z" } });
+    const p = await admin("select role, display_name, status, is_minor, guardian_name, extract(year from created_at)::int as y from public.profiles where id = $1", [id]);
+    expect(p.rows[0]).toMatchObject({ role: "student", display_name: "復元 太郎", status: "suspended", is_minor: true, guardian_name: "保護者", y: 2026 });
+    const u = await admin("select raw_app_meta_data from auth.users where id = $1", [id]);
+    expect(u.rows[0].raw_app_meta_data.restore_profile).toBeUndefined();
+  });
+  it("登録画面から送れる user_metadata に restore_profile を入れても、招待なしでは登録できない", async () => {
+    await expect(signUp({ restore_profile: { display_name: "x" } })).rejects.toThrow(/INVITE_REQUIRED/);
   });
 });
 

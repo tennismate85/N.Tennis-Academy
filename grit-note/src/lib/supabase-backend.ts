@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { ApiError, type AuthEvent, type Backend, type Invite, type InviteState, type Profile, type RemoteNote, type SignUpInput } from "./api";
+import { ApiError, type AuthEvent, type Backend, type Invite, type InviteState, type NoteChange, type Profile, type RemoteNote, type SignUpInput } from "./api";
 
 const PROFILE_COLS = "id,role,display_name,status,created_at,last_login_at,is_minor";
 
@@ -168,6 +168,22 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       return (data || []).map((r): RemoteNote => ({ id: r.user_id, data: r.data, updated: Date.parse(r.updated_at) || 0 }));
     },
 
+    async listNoteStamps() {
+      const { data, error } = await sb.from("notes").select("user_id,updated_at");
+      if (error) fail("NOTES_STAMPS", error);
+      return (data || []).map((r) => ({ id: r.user_id as string, updated: Date.parse(r.updated_at) || 0 }));
+    },
+
+    async getNotes(ids) {
+      const out: RemoteNote[] = [];
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data, error } = await sb.from("notes").select("user_id,data,updated_at").in("user_id", ids.slice(i, i + 100));
+        if (error) fail("NOTES_GET", error);
+        (data || []).forEach((r) => out.push({ id: r.user_id, data: r.data, updated: Date.parse(r.updated_at) || 0 }));
+      }
+      return out;
+    },
+
     async listProfiles() {
       const { data, error } = await sb.from("profiles").select(PROFILE_COLS).eq("role", "student").order("created_at", { ascending: false });
       if (error) fail("PROFILES_LIST", error);
@@ -175,13 +191,22 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     },
 
     watchNotes(cb) {
+      // 届いた行(保存した1人分)だけを渡す。全員分を読み直さないので、通信量が人数に比例して増えない
       const ch = sb
         .channel("grit-notes-admin")
-        .on("postgres_changes", { event: "*", schema: "public", table: "notes" }, () => cb())
-        .subscribe();
-      // Realtime が使えない環境のための保険(60秒ごと)
-      const t = setInterval(cb, 60_000);
-      return () => { clearInterval(t); sb.removeChannel(ch); };
+        .on("postgres_changes", { event: "*", schema: "public", table: "notes" }, (p) => {
+          let c: NoteChange | null = null;
+          if (p.eventType === "DELETE") {
+            const id = (p.old as { user_id?: string }).user_id;
+            if (id) c = { type: "delete", id };
+          } else {
+            const r = p.new as { user_id?: string; data?: unknown; updated_at?: string };
+            if (r.user_id) c = { type: "upsert", note: { id: r.user_id, data: r.data, updated: Date.parse(r.updated_at || "") || Date.now() } };
+          }
+          if (c) cb(c);
+        })
+        .subscribe((status) => cb({ type: "status", live: status === "SUBSCRIBED" }));
+      return () => { sb.removeChannel(ch); };
     },
 
     async getPasscode() {

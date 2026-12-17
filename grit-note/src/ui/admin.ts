@@ -3,7 +3,7 @@
  * 受講者の招待と管理(利用停止・再開・削除)を追加している。
  * 受講者が入力した文字列は、すべて esc() を通して表示する。
  */
-import { type Invite, type PassCfg, type Profile, inviteUrl } from "../lib/api";
+import { type Invite, type NoteChange, type PassCfg, type Profile, inviteUrl } from "../lib/api";
 import { esc } from "../lib/esc";
 import { type Note, allDates, blank, isStale, lab, makeDemo, norm, progOf, rel, summaryOf, today, weekOf, daysOf } from "../lib/note";
 import { checkPass, makePass } from "../lib/passcode";
@@ -57,6 +57,45 @@ export function adminScreen(ctx: Ctx): Screen {
     }
     ctx.softRender();
   }
+  async function loadProfiles() {
+    try { const ps = await lim(api.listProfiles(), 15000); if (unlocked) PROF = Object.fromEntries(ps.map((p) => [p.id, p])); }
+    catch { /* 次の確認で取り直す */ }
+  }
+
+  /** 自動更新:保存した1人分だけを一覧に反映する */
+  let live = false, lastCheck = 0, lastProf = 0, checking = false;
+  let fallback: ReturnType<typeof setInterval> | undefined;
+  function applyChange(c: NoteChange) {
+    if (!unlocked) return;
+    if (c.type === "status") { live = c.live; return; }
+    if (c.type === "delete") { delete ALL[c.id]; ctx.softRender(); return; }
+    const n = c.note;
+    try { ALL[n.id] = { st: norm(n.data), u: n.updated }; } catch { return; }
+    if (!PROF[n.id]) loadProfiles().then(() => ctx.softRender());   // 新しく登録した人
+    ctx.softRender();
+  }
+  /**
+   * 取りこぼしの確認。全員分の「最終更新日時」だけを読み、変わった人のノートだけを取り直す。
+   * Realtime がつながっていれば5分ごと、つながっていなければ1分ごと。
+   */
+  async function check() {
+    if (!unlocked || checking || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastCheck < (live ? 300_000 : 60_000)) return;
+    checking = true; lastCheck = now;
+    try {
+      const stamps = await lim(api.listNoteStamps(), 15000);
+      const seen = new Set(stamps.map((s) => s.id));
+      const changed = stamps.filter((s) => !ALL[s.id] || ALL[s.id].u !== s.updated).map((s) => s.id);
+      Object.keys(ALL).forEach((id) => { if (!seen.has(id)) delete ALL[id]; });
+      if (changed.length) (await lim(api.getNotes(changed), 15000)).forEach((n) => { try { ALL[n.id] = { st: norm(n.data), u: n.updated }; } catch { /* 飛ばす */ } });
+      if (now - lastProf > 600_000 || changed.some((id) => !PROF[id])) { lastProf = now; await loadProfiles(); }
+      adminErr = "";
+      if (changed.length || stamps.length !== Object.keys(ALL).length) ctx.softRender();
+    } catch { /* 次回また確認する */ }
+    checking = false;
+  }
+
   async function loadInvites() {
     try { INV = await lim(api.listInvites(), 15000); invLoaded = true; manageMsg = manageMsg === "招待の一覧を読み込めませんでした。" ? "" : manageMsg; }
     catch { manageMsg = "招待の一覧を読み込めませんでした。"; }
@@ -67,12 +106,16 @@ export function adminScreen(ctx: Ctx): Screen {
     unlocked = true; tries = 0; lastAct = Date.now();
     loadAll(); loadInvites();
     stopWatch && stopWatch();
-    stopWatch = api.watchNotes(() => { if (unlocked) loadAll(); });
+    stopWatch = api.watchNotes(applyChange);
+    lastCheck = lastProf = Date.now();
+    clearInterval(fallback);
+    fallback = setInterval(check, 30_000);
   }
   function doLock() {
     unlocked = false; DEMO = false; sel = null; pwNote = ""; confirmDel = null; newInv = null;
     ALL = {}; PROF = {}; INV = []; invLoaded = false;
     stopWatch && stopWatch(); stopWatch = null;
+    clearInterval(fallback); live = false;
   }
 
   // 10分無操作で自動ロック
@@ -252,7 +295,8 @@ export function adminScreen(ctx: Ctx): Screen {
     try { await lim(fn(), 15000); manageMsg = okMsg; }
     catch { manageMsg = failMsg; }
     confirmDel = null;
-    await Promise.all([loadAll(), loadInvites()]);
+    // 管理操作のあとは、プロフィールと招待だけを読み直す(ノート本文は読み直さない)
+    await Promise.all([loadProfiles(), loadInvites()]);
     ctx.render();
   }
 
@@ -315,7 +359,7 @@ export function adminScreen(ctx: Ctx): Screen {
       }
       else if (a === "stu-del") { confirmDel = b.dataset.id!; ctx.render(); }
       else if (a === "stu-cancel") { confirmDel = null; ctx.render(); }
-      else if (a === "stu-del2") { b.setAttribute("disabled", ""); act(() => api.deleteStudent(b.dataset.id!), "受講者を削除しました。", "削除できませんでした。"); }
+      else if (a === "stu-del2") { b.setAttribute("disabled", ""); const did = b.dataset.id!; act(() => api.deleteStudent(did).then(() => { delete ALL[did]; }), "受講者を削除しました。", "削除できませんでした。"); }
       else return;
       return true;
     },

@@ -125,11 +125,22 @@ export function createMockBackend(): Backend {
     },
     async listNotes() { await wait(); coach(); const d = read(); return Object.keys(d.notes).map((id) => ({ id, data: d.notes[id].data, updated: d.notes[id].updated })); },
     async listProfiles() { coach(); return read().users.filter((x) => x.role === "student").map(strip); },
+    async listNoteStamps() { coach(); const d = read(); return Object.keys(d.notes).map((id) => ({ id, updated: d.notes[id].updated })); },
+    async getNotes(ids) { coach(); const d = read(); return ids.filter((id) => d.notes[id]).map((id) => ({ id, data: d.notes[id].data, updated: d.notes[id].updated })); },
     watchNotes(cb) {
-      const h = (e: StorageEvent) => { if (e.key === DBK) cb(); };
+      // 別のタブでの保存を、保存した人の分だけ届ける
+      let last: Record<string, number> = {};
+      try { const d = read(); last = Object.fromEntries(Object.keys(d.notes).map((id) => [id, d.notes[id].updated])); } catch { /* 空のまま */ }
+      const h = (e: StorageEvent) => {
+        if (e.key !== DBK) return;
+        const d = read();
+        Object.keys(d.notes).forEach((id) => { if (last[id] !== d.notes[id].updated) cb({ type: "upsert", note: { id, data: d.notes[id].data, updated: d.notes[id].updated } }); });
+        Object.keys(last).forEach((id) => { if (!d.notes[id]) cb({ type: "delete", id }); });
+        last = Object.fromEntries(Object.keys(d.notes).map((id) => [id, d.notes[id].updated]));
+      };
       addEventListener("storage", h);
-      const t = setInterval(cb, 60_000);
-      return () => { removeEventListener("storage", h); clearInterval(t); };
+      setTimeout(() => cb({ type: "status", live: true }), 0);
+      return () => { removeEventListener("storage", h); };
     },
     async getPasscode() { await wait(); const u = coach(); return read().pass[u.id] || null; },
     async setPasscode(cfg) { const u = coach(); const d = read(); d.pass[u.id] = cfg; write(d); },

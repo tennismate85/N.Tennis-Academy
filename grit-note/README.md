@@ -37,9 +37,9 @@ grit-note/
 ├─ public/                    アイコン・manifest・サービスワーカー・規約の雛形・セキュリティヘッダー
 ├─ supabase/migrations/       テーブル・権限(RLS)・RPC
 ├─ supabase/tests/shim.sql    ローカルの Postgres で RLS テストを動かすための互換シム
-├─ tests/rls.test.ts          権限制御の自動テスト(33件)
+├─ tests/rls.test.ts          権限制御の自動テスト(35件)
 ├─ tests/note.test.ts         試作版と計算が一致するかのテスト
-└─ scripts/create-coach.mjs   コーチのアカウント作成
+└─ scripts/                   コーチの作成(create-coach)・バックアップ(backup)・復元(restore)
 ```
 
 ## まず画面だけ試す(Supabase なし)
@@ -63,10 +63,11 @@ npm run dev:mock      # http://localhost:5173
 ### 1. Supabase のプロジェクトを作る
 
 1. <https://supabase.com> でプロジェクトを作る。**リージョンは Tokyo (ap-northeast-1)** を選ぶ。
-2. **SQL Editor** で `supabase/migrations/20261217000000_init.sql` の中身を貼り付けて実行する
-   (Supabase CLI を使う場合は `supabase link` のあと `supabase db push`)。
+2. **SQL Editor** で、`supabase/migrations/` の2つのファイルを**名前の順に**貼り付けて実行する
+   (`20261217000000_init.sql` → `20261217010000_restore_users.sql`)。
+   Supabase CLI を使う場合は `supabase link` のあと `supabase db push`。
 3. **Authentication → Sign In / Providers**
-   - Email:有効。**Confirm email を ON**(保護者のメールアドレスが正しいか確認できる)
+   - Email:有効。Confirm email は下の「無料プランで使うとき」を参照
    - **Minimum password length を 8 以上**
    - Anonymous sign-ins:OFF のまま
    - 「Allow new users to sign up」は ON のまま(招待トークンのない登録はデータベースの
@@ -78,7 +79,20 @@ npm run dev:mock      # http://localhost:5173
 6. **Authentication → Rate Limits**:ログイン試行・メール送信の上限を確認する
    (画面側でも5回失敗で30秒待機にしている)
 7. 招待メール・再設定メールの文面(**Authentication → Emails**)を日本語にしておく
-8. **Database → Backups**:バックアップが取られていることを確認し、**一度復元を試す**
+8. バックアップ:無料プランには自動バックアップがないため、下の「バックアップと復元」の手順で取る
+
+### 無料プランで使うとき
+
+受講者が数十〜200人ほどなら、Supabase の無料プランで動かせる見込みです(上限は変わるので、契約前に公式の料金ページで確認してください)。
+このアプリで先に効いてくるのは、人数(月5万人まで)や容量(500MB)ではなく**データ通信量(月5GB)**です。
+管理画面の自動更新は、保存した1人分の行だけを受け取り、取りこぼしの確認も「最終更新日時」だけを読むので、受講者が増えても通信量はあまり増えません。
+
+- **確認メール**:Supabase 標準のメール送信は1時間に数通しか送れず、プロジェクトのチームメンバー以外には届きません。次のどちらかにします。
+  - **Confirm email を OFF にする**(いちばん簡単。招待リンクが1回限り・期限付きなので、登録の入口は守られる)
+  - Resend や Brevo などの無料枠のメール送信サービスを **Authentication → Emails → SMTP Settings** に設定して ON にする
+  - パスワード再設定のメールも同じ仕組みで送られるので、OFF の場合はコーチが Supabase の **Authentication → Users** から再設定メールを送るか、SMTP を設定する
+- **一時停止**:7日間だれも使わないとプロジェクトが止まります(データは消えず、ダッシュボードから再開できます)。長い休みの前後に注意してください。
+- **バックアップ**:自動では取られないので、下の手順で週に1回ほど取ってください。
 
 ### 2. 画面の設定
 
@@ -110,6 +124,33 @@ npm run create-coach -- coach@example.com "コーチ名"
 
 どれも HTTPS が自動で付きます。独自ドメインを使うときは、Supabase の Site URL と Redirect URLs も合わせて変えてください。
 Supabase を独自ドメインで使う場合は、`_headers` / `vercel.json` の `connect-src` も直します。
+
+## バックアップと復元
+
+service_role key を使うので、**コーチの手元のパソコンでだけ**実行します。
+
+```bash
+export SUPABASE_URL=https://xxxx.supabase.co
+export SUPABASE_SERVICE_ROLE_KEY=eyJ...      # Project Settings → API の service_role key
+
+npm run backup                                # backups/grit-backup-日付.json に全員分を保存
+npm run backup -- --out /path/to/folder       # 保存先を指定
+```
+
+- ファイルには未成年の氏名・感情の記録・保護者の連絡先が入ります。パスワードを付けた場所に保存し、**GitHub には上げない**でください(`backups/` は `.gitignore` 済み)。
+- 画面には件数だけを表示し、氏名や記録の本文は出しません。パスワードは含まれません。
+
+復元(何も付けないと「何をするか」を表示するだけで、データは変わりません):
+
+```bash
+npm run restore -- backups/grit-backup-XXXX.json                              # 確認だけ
+npm run restore -- backups/grit-backup-XXXX.json --apply                      # 同じメールの受講者のノートを書き戻す
+npm run restore -- backups/grit-backup-XXXX.json --apply --recreate-users     # いない受講者はアカウントごと作り直す
+```
+
+- 作り直した受講者は、元の同意日時・保護者情報・利用停止の状態も戻ります。パスワードは戻せないので「パスワードを忘れた方」から決め直してもらいます。
+- コーチは `create-coach` で作り直し、2段階認証とパスコードを設定し直します。招待リンクは戻しません。
+- **復元を一度試すには**、無料プランで作れる2つ目のプロジェクトを練習用に作り、マイグレーションを流してから、そちらの URL と鍵で `--apply --recreate-users` を実行するのが安全です。
 
 ## 使い方の流れ
 

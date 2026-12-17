@@ -14,7 +14,9 @@
     "test": "vitest run tests/note.test.ts",
     "test:rls": "vitest run tests/rls.test.ts",
     "test:all": "vitest run",
-    "create-coach": "node scripts/create-coach.mjs"
+    "create-coach": "node scripts/create-coach.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1"
