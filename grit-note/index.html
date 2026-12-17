@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>GRITノート</title>
+<meta name="claude:search" content="テニスの受講者が目標宣言、ロードマップ、気持ち、4週間の行動スケジュールの4ステップを記入し、毎日の行動をチェックする目標管理ノート。コーチ用の管理画面で全員の進み具合と実行率を一覧できる。緑とテニスボールの黄緑を使ったスマホ向けの画面。">
+<meta name="description" content="目標宣言、ロードマップ、感情のエネルギー、4週間の行動スケジュールの4ステップで、目標から毎日の行動までを記入し、日々の実行をチェックできる目標管理ノート。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a1f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRITノート">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#view">本文へ移動</a>
+<main>
+<header>
+  <div class="hrow">
+    <div><h1>GRITノート</h1><p class="tag">Wish less. Act more.</p></div>
+    <button class="small" id="hlogout" hidden>ログアウト</button>
+  </div>
+  <p class="decl" id="decl" hidden></p><span class="chip" id="chip" hidden></span>
+  <p class="sync" id="sync" role="status" aria-live="polite" hidden></p>
+</header>
+<div id="view" class="view" tabindex="-1"></div>
+</main>
+<nav class="nav" id="nav" hidden aria-label="ステップ">
+<button data-tab="goal" aria-label="ステップ1 目標 Goal"><b>G</b>目標</button>
+<button data-tab="road" aria-label="ステップ2 道筋 Roadmap"><b>R</b>道筋</button>
+<button data-tab="ign" aria-label="ステップ3 気持ち Ignite"><b>I</b>気持ち</button>
+<button data-tab="act" aria-label="ステップ4 行動 Take action"><b>T</b>行動</button>
+</nav>
+<noscript><p style="padding:16px">GRITノートを使うには、JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: grit-note
+
+on:
+  push:
+    paths: ["grit-note/**", ".github/workflows/grit-note.yml"]
+  pull_request:
+    paths: ["grit-note/**", ".github/workflows/grit-note.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: grit-note
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: grit-note/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - name: 試作版との計算の一致
+        run: npm test
+      - name: 権限制御(RLS)のテスト
+        run: npm run test:rls
+        env:
+          PGURL: postgres://postgres:postgres@localhost:5432/postgres
+      - run: npm run build
