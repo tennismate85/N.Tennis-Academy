@@ -37,7 +37,7 @@ grit-note/
 ├─ public/                    アイコン・manifest・サービスワーカー・規約の雛形・セキュリティヘッダー
 ├─ supabase/migrations/       テーブル・権限(RLS)・RPC
 ├─ supabase/tests/shim.sql    ローカルの Postgres で RLS テストを動かすための互換シム
-├─ tests/rls.test.ts          権限制御の自動テスト(35件)
+├─ tests/rls.test.ts          権限制御の自動テスト(40件)
 ├─ tests/note.test.ts         試作版と計算が一致するかのテスト
 └─ scripts/                   コーチの作成(create-coach)・バックアップ(backup)・復元(restore)
 ```
@@ -63,8 +63,8 @@ npm run dev:mock      # http://localhost:5173
 ### 1. Supabase のプロジェクトを作る
 
 1. <https://supabase.com> でプロジェクトを作る。**リージョンは Tokyo (ap-northeast-1)** を選ぶ。
-2. **SQL Editor** で、`supabase/migrations/` の2つのファイルを**名前の順に**貼り付けて実行する
-   (`20261217000000_init.sql` → `20261217010000_restore_users.sql`)。
+2. **SQL Editor** で `supabase/setup-all.sql` の中身を全部貼り付けて、1回実行する
+   (`supabase/migrations/` の3つのファイルを順につなげたもの)。
    Supabase CLI を使う場合は `supabase link` のあと `supabase db push`。
 3. **Authentication → Sign In / Providers**
    - Email:有効。Confirm email は下の「無料プランで使うとき」を参照
@@ -106,7 +106,16 @@ anon key は公開してよい鍵です(守りは RLS)。**service_role key は�
 
 ### 3. コーチのアカウントを作る
 
-コーチは招待リンクではなく、手元のパソコンから作ります。
+**コマンドを使わない方法(おすすめ)**:Supabase の **SQL Editor** で次を実行すると、コーチ用の招待トークン(1日有効・1回限り)が出ます。
+
+```sql
+select * from public.create_coach_invite('コーチの名前');
+```
+
+公開 URL の後ろに `#/join/` とトークンを付けたアドレス(例 `https://grit.example.com/#/join/0a1b2c...`)を開き、受講者と同じ画面で登録します(年齢は「18歳以上」)。
+この関数は SQL Editor からだけ実行でき、画面や API からは呼べません。
+
+**コマンドで作る方法**:手元のパソコンから作る場合は次のとおりです。
 
 ```bash
 SUPABASE_URL=https://xxxx.supabase.co \

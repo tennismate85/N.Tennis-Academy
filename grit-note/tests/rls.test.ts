@@ -95,7 +95,7 @@ beforeAll(async () => {
   db = new pg.Client({ connectionString: u.toString() });
   await db.connect();
   await db.query(readFileSync(join(ROOT, "supabase/tests/shim.sql"), "utf8"));
-  for (const f of ["20261217000000_init.sql", "20261217010000_restore_users.sql"]) {
+  for (const f of ["20261217000000_init.sql", "20261217010000_restore_users.sql", "20261217020000_coach_invite.sql"]) {
     await db.query(readFileSync(join(ROOT, "supabase/migrations", f), "utf8"));
   }
 
@@ -267,6 +267,30 @@ describe("招待リンクと登録", () => {
   });
 });
 
+describe("コーチ用の招待(SQL Editor から)", () => {
+  it("管理者が発行した招待で登録するとコーチになる(保護者欄は不要)", async () => {
+    const t = (await admin("select token from public.create_coach_invite('新コーチ')")).rows[0].token;
+    const id = await signUp({ invite_token: t, display_name: "新コーチ", consent: true, is_minor: false });
+    const p = await admin("select role, display_name from public.profiles where id = $1", [id]);
+    expect(p.rows[0]).toMatchObject({ role: "coach", display_name: "新コーチ" });
+    await expect(signUp({ invite_token: t, consent: true, is_minor: false })).rejects.toThrow(/INVITE_USED/);
+  });
+  it("受講者もコーチも、画面や API からはコーチ用の招待を作れない", async () => {
+    await expect(as(A, "select * from public.create_coach_invite('x')")).rejects.toThrow(/permission denied/);
+    await expect(as(COACH, "select * from public.create_coach_invite('x')")).rejects.toThrow(/permission denied/);
+    await expect(as(ANON, "select * from public.create_coach_invite('x')")).rejects.toThrow(/permission denied/);
+  });
+  it("コーチが画面から発行する招待は受講者用になる", async () => {
+    const t = await newInvite();
+    const id = await signUp(consentMeta(t));
+    expect((await admin("select role from public.profiles where id = $1", [id])).rows[0].role).toBe("student");
+  });
+  it("コーチ用の招待でも同意がないと登録できない", async () => {
+    const t = (await admin("select token from public.create_coach_invite('x')")).rows[0].token;
+    await expect(signUp({ invite_token: t, consent: false })).rejects.toThrow(/CONSENT_REQUIRED/);
+  });
+});
+
 describe("バックアップからの復元", () => {
   it("service_role の app_metadata.restore_profile なら招待なしで元の内容の受講者を作れる", async () => {
     const id = await signUp({}, { restore_profile: { display_name: "復元 太郎", status: "suspended", is_minor: true, guardian_name: "保護者", guardian_contact: "p@example.com", consent_at: "2026-01-01T00:00:00Z", guardian_consent_at: "2026-01-01T00:00:00Z", created_at: "2026-01-01T00:00:00Z" } });
@@ -328,5 +352,14 @@ describe("データの扱い", () => {
     expect(del.rowCount).toBe(1);
     const used = await as(COACH, "delete from public.invites where used_at is not null");
     expect(used.rowCount).toBe(0);
+  });
+});
+
+describe("まとめて実行用の SQL", () => {
+  it("supabase/setup-all.sql にすべてのマイグレーションが同じ内容で入っている", () => {
+    const all = readFileSync(join(ROOT, "supabase/setup-all.sql"), "utf8");
+    for (const f of ["20261217000000_init.sql", "20261217010000_restore_users.sql", "20261217020000_coach_invite.sql"]) {
+      expect(all.includes(readFileSync(join(ROOT, "supabase/migrations", f), "utf8"))).toBe(true);
+    }
   });
 });
