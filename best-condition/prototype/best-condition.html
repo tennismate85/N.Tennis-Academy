@@ -103,6 +103,8 @@ table.wk td small{display:block;color:var(--muted);font-size:11px;line-height:1.
 details>summary{list-style:none;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"\25BE";margin-left:auto;padding-left:10px;color:var(--muted)}details[open]>summary::after{transform:rotate(180deg)}
+.hab{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.hab:first-of-type{border-top:0}.hab span{flex:1}
+.irow{display:flex;gap:6px;margin-top:8px}.irow input{flex:1;min-width:0}.irow .btn{padding:8px 14px;flex:none;min-height:44px}
 ul.memo{margin:4px 0 0;padding-left:20px;font-size:14px}ul.memo li{margin:3px 0}
 </style>
 </head>
@@ -144,12 +146,17 @@ var SCORES=[
  {k:"perf",l:"パフォーマンス",hint:"今日の練習で、自分の力をどれだけ出せたか",lo:"1 まったく出せず",hi:"5 最高"}
 ];
 // 「関係していると思うこと」は分類を1つ選ぶ(言葉だけだと集計できないため)。具体的な言葉は任意で足す
-var CATS=["睡眠","疲れ・痛み","食事","気持ち・やる気","練習内容","練習相手・仲間","学校・仕事","家族・友だち","天気・環境","その他"];
+var CATS=["睡眠","疲れ・痛み","食事","練習内容","練習相手・仲間","学校・仕事","家族・友だち","天気・環境"],OTHER="その他",CAT_MAX=20;
+// 選べる項目 = 決まった項目 + 自分で追加した項目 +「その他」(いつも最後)
+function cats(){return CATS.concat(S.cats).concat([OTHER])}
+var addOpen=false;
 
-function blank(){return{name:"",entries:{}}}
+function blank(){return{name:"",cats:[],entries:{}}}
 function norm(o){
  if(!o||typeof o!=="object")return blank();
  if(typeof o.name!=="string")o.name="";
+ if(!Array.isArray(o.cats))o.cats=[];
+ o.cats=o.cats.filter(function(c,i,a){return typeof c==="string"&&c.trim()&&a.indexOf(c)===i&&CATS.indexOf(c)<0&&c!==OTHER});
  if(!o.entries||typeof o.entries!=="object")o.entries={};
  Object.keys(o.entries).forEach(function(k){var e=o.entries[k];if(!okd(k)||!e||typeof e!=="object")delete o.entries[k]});
  return o
@@ -174,7 +181,7 @@ function viewRec(){
   if(s.k==="perf")h+='<label class="toggle"><input type="checkbox" data-a="off" data-d="'+d+'"'+(e.off?' checked':'')+'>今日は練習なし(メンタルと体調だけ記録)</label>'
  });
  h+='</section><section><label for="memo">一言メモ</label><textarea id="memo" data-e="memo" data-d="'+d+'" placeholder="例:サーブが安定していた。前の日に早く寝た">'+esc(e.memo||"")+'</textarea>';
- h+='<p class="lab">関係していると思うこと<small>1つ選ぶ</small></p><div class="chips" role="group" aria-label="関係していると思うこと">'+CATS.map(function(c){return'<button type="button" data-a="cat" data-d="'+d+'" data-v="'+esc(c)+'" aria-pressed="'+(e.cat===c)+'">'+esc(c)+'</button>'}).join("")+'</div>';
+ h+='<p class="lab">関係していると思うこと<small>1つ選ぶ</small></p><div class="chips" role="group" aria-label="関係していると思うこと">'+catChips(d,e)+'</div>'+(addOpen?'<div class="irow"><input id="catnew" maxlength="'+CAT_MAX+'" placeholder="例:試合前、スマホ、ストレッチ" aria-label="追加する項目"><button class="btn" data-a="catadd" data-d="'+d+'">追加</button></div><p class="empty" style="margin:4px 0 0">追加した項目は、次の日からも選べます。設定で消せます。</p>':'');
  if(e.cat){
   h+='<p class="lab" style="font-size:15px">「'+esc(e.cat)+'」は、どちらに効いた?</p><div class="seg" role="group"><button type="button" class="p" data-a="sign" data-d="'+d+'" data-v="1" aria-pressed="'+(e.sign===1)+'">良い方に</button><button type="button" class="m" data-a="sign" data-d="'+d+'" data-v="-1" aria-pressed="'+(e.sign===-1)+'">悪い方に</button></div>'+
   '<label for="wd" style="font-size:15px">具体的に<small>任意</small></label><input id="wd" list="wl" data-e="word" data-d="'+d+'" value="'+esc(e.word||"")+'" placeholder="例:寝不足、試合形式の練習"><datalist id="wl">'+words(e.cat).map(function(w){return'<option value="'+esc(w)+'">'}).join("")+'</datalist>'
@@ -269,8 +276,8 @@ function demo(){
   e.mind=cl(3.1+rnd()*3.2-1.6);
   e.perf=e.off?null:cl(.75*e.mind+.35*e.body-.4+rnd()*1.2-.6);
   if(e.off){e.cat=pick(["学校・仕事","家族・友だち"]);e.sign=pick([1,-1])}
-  else if(e.perf>=4){e.cat=pick(["気持ち・やる気","気持ち・やる気","練習内容","睡眠","練習相手・仲間"]);e.sign=1;e.memo=pick(["試合が近くて集中できた","テーマを決めて入った","前の日に早く寝た","仲間と声を出せた","サーブが安定していた"])}
-  else if(e.perf<=2){e.cat=sleepBad?"睡眠":tired?"疲れ・痛み":pick(["気持ち・やる気","学校・仕事"]);e.sign=-1;e.memo=pick(["寝不足で足が動かない","テスト前で集中できなかった","ミスを引きずった","体が重かった"])}
+  else if(e.perf>=4){e.cat=pick(["練習内容","練習内容","睡眠","練習相手・仲間","試合前"]);e.sign=1;e.memo=pick(["試合が近くて集中できた","テーマを決めて入った","前の日に早く寝た","仲間と声を出せた","サーブが安定していた"])}
+  else if(e.perf<=2){e.cat=sleepBad?"睡眠":tired?"疲れ・痛み":pick(["試合前","学校・仕事"]);e.sign=-1;e.memo=pick(["寝不足で足が動かない","テスト前で集中できなかった","ミスを引きずった","体が重かった"])}
   else{e.cat=pick(["練習内容","天気・環境","食事",""]);e.sign=e.cat?pick([1,-1]):0}
   E[d]=e}
  return DEMO_E=E
@@ -278,8 +285,22 @@ function demo(){
 function demoBar(){return DEMO?'<p class="note">見本(架空)データを表示中です。あなたの記録ではありません。 <button class="small" data-a="demo">見本をやめる</button></p>':''}
 
 /* ---------- 設定 ---------- */
+function catChips(d,e){
+ var L=cats();if(e.cat&&L.indexOf(e.cat)<0)L.splice(L.length-1,0,e.cat); // 消した項目を選んでいた日は、その項目も表示する
+ return L.map(function(c){return'<button type="button" data-a="cat" data-d="'+d+'" data-v="'+esc(c)+'" aria-pressed="'+(e.cat===c)+'">'+esc(c)+'</button>'}).join("")+
+ '<button type="button" data-a="catopen" aria-expanded="'+addOpen+'" style="border-style:dashed">+ 項目を追加</button>'
+}
+function addCat(v){
+ v=(v||"").trim().slice(0,CAT_MAX);if(!v)return"";
+ if(cats().indexOf(v)<0)S.cats.push(v);
+ return v
+}
 function viewSet(){
  return'<section><h2>設定</h2><label for="nm" style="margin-top:12px">お名前</label><input id="nm" data-s="name" value="'+esc(S.name)+'" placeholder="例:山田 太郎"></section>'+
+ '<section><h3>「関係していると思うこと」の項目</h3><p class="lead">自分で追加した項目です。消しても、その項目を選んだ日の記録は残ります。</p>'+
+ (S.cats.length?S.cats.map(function(c,i){return'<div class="hab"><span>'+esc(c)+'</span><button class="small" data-a="catdel" data-i="'+i+'">削除</button></div>'}).join(""):'<p class="empty">まだありません。</p>')+
+ '<div class="irow"><input id="catnew2" maxlength="'+CAT_MAX+'" placeholder="例:試合前、スマホ、ストレッチ" aria-label="追加する項目"><button class="btn" data-a="catadd2">追加</button></div>'+
+ '<p class="empty" style="margin:8px 0 0">決まった項目:'+esc(CATS.concat([OTHER]).join("・"))+'</p></section>'+
  '<section><h3>共有・リセット</h3><p class="lead">週ごとの平均と分析の結果を、コーチに送る用の文章にまとめます。</p><div class="row2"><button class="small" data-a="copy">まとめをコピー</button><button class="small" data-a="reset">すべて消す</button></div></section>'
 }
 function summary(){
@@ -332,10 +353,15 @@ document.addEventListener("click",function(e){
  case"demo":DEMO=!DEMO;render();window.scrollTo(0,0);return;
  case"copy":copyText(summary(),function(ok){b.textContent=ok?"コピーしました":"コピーできませんでした"});return;
  case"reset":b.dataset.a="reset2";b.textContent="本当に全部消す";return;
+ case"catopen":addOpen=!addOpen;rerender();if(addOpen){var ci=$("catnew");if(ci)ci.focus()}return;
+ case"catadd":var cn=$("catnew"),cv=addCat(cn.value);if(!cv){cn.focus();return}en=entry(d,true);en.cat=cv;en.word="";addOpen=false;break;
+ case"catadd2":var cn2=$("catnew2");if(!addCat(cn2.value)){cn2.focus();return}break;
+ case"catdel":S.cats.splice(+b.dataset.i,1);break;
  case"reset2":S=blank();day=null;msg="";DEMO=false;save();tab="rec";render();window.scrollTo(0,0);return;
  default:return}
  save();rerender()
 });
+document.addEventListener("keydown",function(e){var m={catnew:"catadd",catnew2:"catadd2"}[e.target.id];if(e.key==="Enter"&&m){e.preventDefault();var b=document.querySelector('[data-a="'+m+'"]');if(b)b.click()}});
 load();render();
 })();
 </script>
