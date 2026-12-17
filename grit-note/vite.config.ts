@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     base: "./",
-    plugins: [csp(env.VITE_SUPABASE_URL || "")],
+    plugins: mode === "demo" ? [] : [csp(env.VITE_SUPABASE_URL || "")],
     build: { target: "es2020", sourcemap: false },
     server: { host: true },
   };

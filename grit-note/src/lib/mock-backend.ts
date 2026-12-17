@@ -28,9 +28,18 @@ function seed(): DB {
     pass: {},
   };
 }
-function read(): DB { try { const r = localStorage.getItem(DBK); if (r) return JSON.parse(r); } catch { /* 壊れていたら作り直す */ } const d = seed(); write(d); return d; }
-function write(d: DB) { localStorage.setItem(DBK, JSON.stringify(d)); }
-function sess(): { uid: string; aal: "aal1" | "aal2" } | null { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch { return null; } }
+/** localStorage が使えない環境(埋め込み表示など)では、メモリに置く */
+const mem = new Map<string, string>();
+const store = {
+  getItem(k: string) { try { return localStorage.getItem(k); } catch { return mem.get(k) ?? null; } },
+  setItem(k: string, v: string) { try { localStorage.setItem(k, v); } catch { mem.set(k, v); } },
+  removeItem(k: string) { try { localStorage.removeItem(k); } catch { mem.delete(k); } },
+};
+/** 見本データを最初の状態に戻す(デモ用) */
+export function resetMock() { store.removeItem(DBK); store.removeItem(SK); }
+function read(): DB { try { const r = store.getItem(DBK); if (r) return JSON.parse(r); } catch { /* 壊れていたら作り直す */ } const d = seed(); write(d); return d; }
+function write(d: DB) { store.setItem(DBK, JSON.stringify(d)); }
+function sess(): { uid: string; aal: "aal1" | "aal2" } | null { try { return JSON.parse(store.getItem(SK) || "null"); } catch { return null; } }
 const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
 export function createMockBackend(): Backend {
@@ -48,10 +57,10 @@ export function createMockBackend(): Backend {
       await wait();
       const u = read().users.find((x) => x.email === email.trim().toLowerCase() && x.pw === pw);
       if (!u) throw new ApiError("LOGIN_FAILED");
-      localStorage.setItem(SK, JSON.stringify({ uid: u.id, aal: "aal1" }));
+      store.setItem(SK, JSON.stringify({ uid: u.id, aal: "aal1" }));
       emit("SIGNED_IN");
     },
-    async signOut() { localStorage.removeItem(SK); emit("SIGNED_OUT"); },
+    async signOut() { store.removeItem(SK); emit("SIGNED_OUT"); },
     async inviteStatus(token) {
       await wait();
       const i = read().invites.find((x) => x.token === token);
@@ -71,7 +80,7 @@ export function createMockBackend(): Backend {
       d.users.push({ id, email: i.email.toLowerCase(), pw: i.password, role: "student", display_name: i.displayName, status: "active", created_at: new Date().toISOString(), last_login_at: null, is_minor: i.isMinor, mfa: false });
       inv.used_at = new Date().toISOString(); inv.used_by = id;
       write(d);
-      localStorage.setItem(SK, JSON.stringify({ uid: id, aal: "aal1" }));
+      store.setItem(SK, JSON.stringify({ uid: id, aal: "aal1" }));
       emit("SIGNED_IN");
       return false;
     },
@@ -98,7 +107,7 @@ export function createMockBackend(): Backend {
     async deleteMyAccount() {
       const { u } = me(); const d = read();
       d.users = d.users.filter((x) => x.id !== u.id); delete d.notes[u.id]; write(d);
-      localStorage.removeItem(SK); emit("SIGNED_OUT");
+      store.removeItem(SK); emit("SIGNED_OUT");
     },
     async mfaState() {
       const { s, u } = me();
@@ -112,7 +121,7 @@ export function createMockBackend(): Backend {
       await wait();
       if (code !== MOCK_MFA_CODE) throw new ApiError("MFA_CODE");
       const { s, u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.mfa = true; write(d);
-      localStorage.setItem(SK, JSON.stringify({ ...s, aal: "aal2" }));
+      store.setItem(SK, JSON.stringify({ ...s, aal: "aal2" }));
     },
     async listNotes() { await wait(); coach(); const d = read(); return Object.keys(d.notes).map((id) => ({ id, data: d.notes[id].data, updated: d.notes[id].updated })); },
     async listProfiles() { coach(); return read().users.filter((x) => x.role === "student").map(strip); },

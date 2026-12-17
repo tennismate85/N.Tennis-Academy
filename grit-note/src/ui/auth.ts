@@ -2,6 +2,7 @@
 import { ApiError, type InviteState, type MfaEnroll } from "../lib/api";
 import { esc } from "../lib/esc";
 import { type Ctx, type Head, type Screen, eye, lim } from "./common";
+import { clearAllCaches as clearDemoCaches } from "../lib/cache";
 
 const val = (f: HTMLFormElement, n: string) => ((f.elements.namedItem(n) as HTMLInputElement | null)?.value || "").trim();
 const raw = (f: HTMLFormElement, n: string) => (f.elements.namedItem(n) as HTMLInputElement | null)?.value || "";
@@ -45,11 +46,29 @@ export function loginScreen(ctx: Ctx, notice = ""): Screen {
         '<p class="msg" role="status">' + esc(note) + "</p>" +
         '<div class="row2"><button class="small" data-a="forgot">パスワードを忘れた方</button></div>' +
         '<p class="empty" style="margin-top:12px">アカウントは、コーチから届く招待リンクで作成します。招待リンクがない場合は、コーチに連絡してください。</p></section>' +
+        (import.meta.env.VITE_PREVIEW === "1"
+          ? '<section class="demo-box"><h2>見本の画面です</h2><p class="lead">実際のサーバーにはつながっていません。入力した内容は、このブラウザの中にだけ保存されます。下のボタンから試せます。</p>' +
+            '<div class="row2"><button class="btn" data-a="demo-join">受講者として登録してみる</button><button class="small" data-a="demo-student">見本の受講者でログイン</button><button class="small" data-a="demo-coach">コーチでログイン</button></div>' +
+            '<p class="empty" style="margin:8px 0 0">コーチの2段階認証のコードは 000000 です。</p>' +
+            '<div class="row2"><button class="small" data-a="demo-reset">見本データを最初に戻す</button></div></section>'
+          : "") +
         '<p class="empty foot"><a href="./privacy.html">プライバシーポリシー</a> ・ <a href="./terms.html">利用規約</a></p>';
     },
     click(b) {
       if (b.dataset.a === "forgot") { forgot = true; sent = false; note = ""; ctx.render(); return true; }
       if (b.dataset.a === "back") { forgot = false; note = ""; ctx.render(); return true; }
+      if (b.dataset.a === "demo-join") { location.hash = "#/join/mockinvite0000000000000000000000000000000000"; return true; }
+      if (b.dataset.a === "demo-reset") {
+        import("../lib/mock-backend").then((m) => { m.resetMock(); clearDemoCaches(); note = "見本データを最初の状態に戻しました。"; ctx.render(); });
+        return true;
+      }
+      if (b.dataset.a === "demo-student" || b.dataset.a === "demo-coach") {
+        const coach = b.dataset.a === "demo-coach";
+        (document.getElementById("le") as HTMLInputElement).value = coach ? "coach@example.com" : "student@example.com";
+        (document.getElementById("lp") as HTMLInputElement).value = coach ? "coach1234" : "student123";
+        document.querySelector<HTMLFormElement>('form[data-form="login"]')?.requestSubmit();
+        return true;
+      }
     },
     async submit(f) {
       if (busy) return;
@@ -255,7 +274,7 @@ export function mfaScreen(ctx: Ctx, factorId: string | null): Screen {
       } else {
         h += '<p class="lead">認証アプリに表示されている6桁のコードを入力してください。</p>';
       }
-      return h + '<form data-form="mfa" novalidate><label for="mc">6桁のコード</label><input id="mc" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">' +
+      return h + '<form data-form="mfa" novalidate>' + (ctx.api.kind === "mock" ? '<p class="note">見本では、コード 000000 で進めます。</p>' : "") + '<label for="mc">6桁のコード</label><input id="mc" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">' +
         '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + ">確認する</button></div></form><p class=\"msg err\" role=\"alert\">" + esc(note) + "</p></section>";
     },
     after() { const c = document.getElementById("mc") as HTMLInputElement | null; if (c && !note) c.focus(); },
