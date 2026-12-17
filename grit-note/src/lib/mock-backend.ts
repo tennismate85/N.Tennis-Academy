@@ -1,0 +1,140 @@
+/**
+ * 開発・画面確認用のモック(VITE_MOCK=1 のときだけ使われる)。
+ * データはこのブラウザの localStorage に入るだけで、権限の保護はない。本番では使わない。
+ */
+import { ApiError, type AuthEvent, type Backend, type Invite, type PassCfg, type Profile, type Status } from "./api";
+
+interface MUser extends Profile { email: string; pw: string; mfa: boolean }
+interface MInvite extends Invite { token: string }
+interface DB {
+  users: MUser[];
+  notes: Record<string, { data: unknown; updated: number }>;
+  invites: MInvite[];
+  pass: Record<string, PassCfg>;
+}
+const DBK = "grit-mock-db", SK = "grit-mock-session";
+export const MOCK_INVITE = "mockinvite0000000000000000000000000000000000";
+export const MOCK_MFA_CODE = "000000";
+
+function seed(): DB {
+  const now = new Date().toISOString();
+  return {
+    users: [
+      { id: "coach-1", email: "coach@example.com", pw: "coach1234", role: "coach", display_name: "コーチ", status: "active", created_at: now, last_login_at: null, is_minor: false, mfa: false },
+      { id: "student-1", email: "student@example.com", pw: "student123", role: "student", display_name: "見本 花子", status: "active", created_at: now, last_login_at: null, is_minor: true, mfa: false },
+    ],
+    notes: {},
+    invites: [{ id: "inv-1", token: MOCK_INVITE, memo: "見本の招待", created_at: now, expires_at: new Date(Date.now() + 30 * 864e5).toISOString(), used_at: null, used_by: null }],
+    pass: {},
+  };
+}
+function read(): DB { try { const r = localStorage.getItem(DBK); if (r) return JSON.parse(r); } catch { /* 壊れていたら作り直す */ } const d = seed(); write(d); return d; }
+function write(d: DB) { localStorage.setItem(DBK, JSON.stringify(d)); }
+function sess(): { uid: string; aal: "aal1" | "aal2" } | null { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch { return null; } }
+const wait = (ms = 150) => new Promise((r) => setTimeout(r, ms));
+
+export function createMockBackend(): Backend {
+  const listeners: ((e: AuthEvent) => void)[] = [];
+  const emit = (e: AuthEvent) => listeners.forEach((cb) => setTimeout(() => cb(e), 0));
+  const me = () => { const s = sess(); const u = s && read().users.find((x) => x.id === s.uid); if (!u) throw new ApiError("NO_SESSION"); return { s: s!, u }; };
+  const coach = () => { const { s, u } = me(); if (u.role !== "coach" || s.aal !== "aal2" || u.status !== "active") throw new ApiError("FORBIDDEN"); return u; };
+  const strip = (u: MUser): Profile => ({ id: u.id, role: u.role, display_name: u.display_name, status: u.status, created_at: u.created_at, last_login_at: u.last_login_at, is_minor: u.is_minor });
+
+  return {
+    kind: "mock",
+    async getSession() { const s = sess(); const u = s && read().users.find((x) => x.id === s.uid); return u ? { uid: u.id, email: u.email } : null; },
+    onAuth(cb) { listeners.push(cb); },
+    async signIn(email, pw) {
+      await wait();
+      const u = read().users.find((x) => x.email === email.trim().toLowerCase() && x.pw === pw);
+      if (!u) throw new ApiError("LOGIN_FAILED");
+      localStorage.setItem(SK, JSON.stringify({ uid: u.id, aal: "aal1" }));
+      emit("SIGNED_IN");
+    },
+    async signOut() { localStorage.removeItem(SK); emit("SIGNED_OUT"); },
+    async inviteStatus(token) {
+      await wait();
+      const i = read().invites.find((x) => x.token === token);
+      if (!i) return "invalid";
+      if (i.used_at) return "used";
+      if (Date.parse(i.expires_at) <= Date.now()) return "expired";
+      return "ok";
+    },
+    async signUp(i) {
+      await wait();
+      const d = read();
+      const inv = d.invites.find((x) => x.token === i.token);
+      if (!inv || inv.used_at || Date.parse(inv.expires_at) <= Date.now()) throw new ApiError("SIGNUP_FAILED");
+      if (!i.consent || (i.isMinor && (!i.guardianConsent || !i.guardianName.trim() || !i.guardianContact.trim()))) throw new ApiError("SIGNUP_FAILED");
+      if (d.users.some((x) => x.email === i.email.toLowerCase())) throw new ApiError("SIGNUP_FAILED");
+      const id = "student-" + Math.random().toString(36).slice(2, 10);
+      d.users.push({ id, email: i.email.toLowerCase(), pw: i.password, role: "student", display_name: i.displayName, status: "active", created_at: new Date().toISOString(), last_login_at: null, is_minor: i.isMinor, mfa: false });
+      inv.used_at = new Date().toISOString(); inv.used_by = id;
+      write(d);
+      localStorage.setItem(SK, JSON.stringify({ uid: id, aal: "aal1" }));
+      emit("SIGNED_IN");
+      return false;
+    },
+    async requestPasswordReset() { await wait(); },
+    async updatePassword(pw) { const { u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.pw = pw; write(d); },
+    async myProfile() { await wait(80); const { u } = me(); return strip(u); },
+    async touchLogin() { const { u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.last_login_at = new Date().toISOString(); write(d); },
+    async loadNote(uid) {
+      await wait();
+      const { u } = me();
+      if (u.id !== uid || u.status !== "active") return null;
+      const n = read().notes[uid];
+      return n ? { id: uid, data: n.data, updated: n.updated } : null;
+    },
+    async saveNote(uid, data) {
+      await wait(120);
+      if (!navigator.onLine) throw new ApiError("NOTE_SAVE");
+      const { u } = me();
+      if (u.id !== uid || u.role !== "student" || u.status !== "active") throw new ApiError("FORBIDDEN");
+      if (JSON.stringify(data).length > 262144) throw new ApiError("TOO_LARGE");
+      const d = read(); const t = Date.now(); d.notes[uid] = { data, updated: t }; write(d);
+      return t;
+    },
+    async deleteMyAccount() {
+      const { u } = me(); const d = read();
+      d.users = d.users.filter((x) => x.id !== u.id); delete d.notes[u.id]; write(d);
+      localStorage.removeItem(SK); emit("SIGNED_OUT");
+    },
+    async mfaState() {
+      const { s, u } = me();
+      return { current: s.aal, next: u.mfa ? "aal2" : "aal1", verifiedFactorId: u.mfa ? "mock-factor" : null };
+    },
+    async mfaEnroll() {
+      const qr = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><text x="60" y="56" font-size="11" text-anchor="middle" font-family="sans-serif">モックのため</text><text x="60" y="72" font-size="11" text-anchor="middle" font-family="sans-serif">QRなし</text></svg>');
+      return { factorId: "mock-factor", qr, secret: "MOCKSECRET" };
+    },
+    async mfaVerify(_f, code) {
+      await wait();
+      if (code !== MOCK_MFA_CODE) throw new ApiError("MFA_CODE");
+      const { s, u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.mfa = true; write(d);
+      localStorage.setItem(SK, JSON.stringify({ ...s, aal: "aal2" }));
+    },
+    async listNotes() { await wait(); coach(); const d = read(); return Object.keys(d.notes).map((id) => ({ id, data: d.notes[id].data, updated: d.notes[id].updated })); },
+    async listProfiles() { coach(); return read().users.filter((x) => x.role === "student").map(strip); },
+    watchNotes(cb) {
+      const h = (e: StorageEvent) => { if (e.key === DBK) cb(); };
+      addEventListener("storage", h);
+      const t = setInterval(cb, 60_000);
+      return () => { removeEventListener("storage", h); clearInterval(t); };
+    },
+    async getPasscode() { await wait(); const u = coach(); return read().pass[u.id] || null; },
+    async setPasscode(cfg) { const u = coach(); const d = read(); d.pass[u.id] = cfg; write(d); },
+    async createInvite(memo, days) {
+      const u = coach(); const d = read();
+      const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+      const exp = new Date(Date.now() + days * 864e5).toISOString();
+      d.invites.unshift({ id: "inv-" + token.slice(0, 8), token, memo, created_at: new Date().toISOString(), expires_at: exp, used_at: null, used_by: null });
+      void u; write(d);
+      return { token, expires_at: exp };
+    },
+    async listInvites() { coach(); return read().invites.map(({ token: _t, ...r }) => r); },
+    async revokeInvite(id) { coach(); const d = read(); d.invites = d.invites.filter((x) => x.id !== id || x.used_at); write(d); },
+    async setStatus(uid, status: Status) { coach(); const d = read(); const x = d.users.find((y) => y.id === uid && y.role === "student"); if (!x) throw new ApiError("NOT_FOUND"); x.status = status; write(d); },
+    async deleteStudent(uid) { coach(); const d = read(); d.users = d.users.filter((x) => !(x.id === uid && x.role === "student")); delete d.notes[uid]; write(d); },
+  };
+}
