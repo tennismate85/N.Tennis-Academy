@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>ベストコンディション分析</title>
-<meta name="description" content="毎日の練習のあとに、調子と、その日の睡眠・疲れ・準備などを1分で記録し、調子が良い日の要因を見つけるノート。">
+<meta name="description" content="毎日、メンタル・体調・パフォーマンスの点数と一言メモ、関係していると思うことを1つ記録し、週ごとの平均と、パフォーマンスが上がりやすい日の条件を見つけるノート。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f5f1;--ink:#14232b;--muted:#46585e;--card:#fff;--line:#d3ddd8;--accent:#1f5d50;--on-accent:#fff;--ball:#d7e84a;--soft:#e4efe9;--bar:#b9c8c2;
+--plus:#2f7d4a;--plus-bg:#e2efda;--minus:#b4541f;--minus-bg:#fce4d6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1a1f;--ink:#e6eeea;--muted:#9bb0b0;--card:#16252b;--line:#2a3c43;--accent:#8fd1bd;--on-accent:#0e1a1f;--soft:#1e3138;--bar:#3c5058;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a1f;--ink:#e6eeea;--muted:#9bb0b0;--card:#16252b;--line:#2a3c43;--accent:#8fd1bd;--on-accent:#0e1a1f;--soft:#1e3138;--bar:#3c5058;
+--plus:#8fd19e;--plus-bg:#1d3426;--minus:#f0a77a;--minus-bg:#3a2619;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7;font-size:16px}
 main{max-width:600px;margin:0 auto;padding:16px 16px 110px}
@@ -18,13 +20,13 @@ header{border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:16px
 h1{font-size:22px;margin:4px 0 0}
 .tag{margin:0;font-size:13px;letter-spacing:.1em;color:var(--muted);font-weight:500}
 .chip{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;background:var(--ball);color:#14232b}
-.chip[hidden]{display:none}
 h2{font-size:20px;margin:0 0 4px}
 h3{font-size:16px;margin:0 0 2px}
 .lead{color:var(--muted);font-size:15px;margin:0 0 12px}
-section,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-label,.lab{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+label,.lab{display:block;font-weight:700;font-size:16px;margin:18px 0 6px}
 .lab small,label small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+section>.lab:first-child,section>label:first-child{margin-top:0}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,var(--bg));border-radius:6px;padding:10px}
 input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink) 52%,var(--bg));opacity:1}
 textarea{min-height:64px;resize:vertical}
@@ -38,20 +40,19 @@ button:disabled{opacity:.35;cursor:default}
 .nav button{flex:1;border:0;background:transparent;padding:8px 2px;min-height:60px;font-size:13px;color:var(--muted);line-height:1.3}
 .nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current=true]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1 1 0;min-width:64px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 4px;min-height:44px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
-.score{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.score button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:48px;font-size:18px;font-weight:700}
-.score button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.five button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:52px;font-size:20px;font-weight:700}
+.five button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 4px;min-height:44px;font-size:14px}
+.seg button.p[aria-pressed=true]{background:var(--plus);border-color:var(--plus);color:var(--card);font-weight:700}
+.seg button.m[aria-pressed=true]{background:var(--minus);border-color:var(--minus);color:var(--card);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:6px 12px;min-height:40px;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
-.step{display:flex;align-items:center;gap:10px}
-.step button{width:48px;height:48px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:22px;font-weight:700;flex:none}
-.step output{flex:1;text-align:center;font-size:22px;font-weight:700}
-.step output small{font-size:14px;color:var(--muted);font-weight:500}
+.toggle{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted);font-weight:500;cursor:pointer}
+.toggle input{width:22px;height:22px;padding:0;accent-color:var(--accent)}
 .datebar{display:flex;align-items:center;gap:8px}
 .datebar input{flex:1;text-align:center;font-weight:700}
 .datebar button{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:18px}
@@ -59,66 +60,69 @@ button:disabled{opacity:.35;cursor:default}
 .msg{font-size:14px;color:var(--accent);min-height:22px;margin:8px 0 0;font-weight:700}
 .empty{color:var(--muted);font-size:14px}
 .note{background:var(--soft);border-left:4px solid var(--accent);border-radius:4px;padding:8px 10px;font-size:14px;margin:0 0 12px}
-.anchor{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px;margin:0 0 8px}
-.anchor b{color:var(--accent)}
-.recipe{list-style:none;padding:0;margin:6px 0 0}
-.recipe li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
-.recipe li:first-child{border-top:0}
-.recipe .up{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ent{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;min-height:56px}
-.ent .sc{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:var(--soft)}
-.ent .sc.hi{background:var(--ball);color:#14232b}
-.ent .tx{flex:1;min-width:0}.ent .tx small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.find{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px;margin:0 0 4px}
+.find b{color:var(--accent)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
 .stat{background:var(--soft);border-radius:8px;padding:8px 6px;text-align:center}
 .stat b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
-svg.trend{width:100%;height:auto;display:block;margin:8px 0 4px}
-svg.trend text{fill:var(--muted);font-size:10px;font-family:inherit}
-svg.trend .grid{stroke:var(--line);stroke-width:1}
-svg.trend .avg{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
-svg.trend .ln{stroke:var(--accent);stroke-width:2;fill:none}
-svg.trend .pt{fill:var(--accent);stroke:var(--card);stroke-width:2}
-.fac{border-top:1px solid var(--line);padding:14px 0 8px}
-.fac:first-of-type{border-top:0;padding-top:4px}
-.fac h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.fac h3 span{font-size:13px;color:var(--accent);white-space:nowrap}
-.fac p{margin:4px 0 0;font-size:14px}
-.lv{display:grid;grid-template-columns:6.5em 1fr 4.8em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+table.wk{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.wk th,table.wk td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+table.wk th{font-size:12px;color:var(--muted);font-weight:700}
+table.wk td:first-child,table.wk th:first-child{text-align:left}
+table.wk td b{font-size:17px}
+table.wk tr.cur td{background:var(--soft)}
+table.wk td small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.lv{display:grid;grid-template-columns:6.2em 1fr 4.6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .lv .b{height:14px;background:var(--soft);border-radius:0 4px 4px 0;overflow:hidden}
 .lv .b i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
 .lv.best .b i{background:var(--accent)}
 .lv.best .k{font-weight:700}
-.lv .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lv .v small{color:var(--muted);font-size:12px;margin-left:3px}
 .lv.thin{color:var(--muted)}
-.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer;margin:0;font-weight:500}
-.chk:first-of-type{border-top:0}
-.chk input{width:24px;height:24px;flex:none;padding:0;accent-color:var(--accent)}
-.irow{display:flex;gap:6px;margin-top:8px}.irow input{flex:1;min-width:0}.irow .btn{padding:8px 14px;flex:none;min-height:44px}
-.hab{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.hab:first-of-type{border-top:0}.hab span{flex:1}
-details>summary{list-style:none;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+.blk{border-top:1px solid var(--line);padding:14px 0 6px}
+.blk:first-of-type{border-top:0;padding-top:2px}
+.quad{display:grid;grid-template-columns:4.8em 1fr 1fr;gap:6px;font-size:13px;margin-top:6px}
+.quad .h{color:var(--muted);font-weight:700;text-align:center;align-self:end}
+.quad .r{color:var(--muted);font-weight:700;align-self:center;line-height:1.4}
+.quad .c{background:var(--soft);border-radius:8px;text-align:center;padding:8px 4px}
+.quad .c b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.quad .c small{color:var(--muted)}
+.quad .c.top{background:var(--accent);color:var(--on-accent)}
+.quad .c.top small{color:var(--on-accent)}
+.tally{list-style:none;padding:0;margin:6px 0 0}
+.tally li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.tally li:first-child{border-top:0}
+.tally .n{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.sg{flex:none;font-size:12px;font-weight:700;padding:0 8px;border-radius:10px;white-space:nowrap}
+.sg.p{background:var(--plus-bg);color:var(--plus)}.sg.m{background:var(--minus-bg);color:var(--minus)}.sg.z{background:var(--soft);color:var(--muted)}
+.day{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:8px 0;min-height:48px}
+.day .sc{flex:none;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);width:7.6em;line-height:1.5}
+.day .sc b{color:var(--ink);font-size:15px;margin-right:4px}
+.day .tx{flex:1;min-width:0;font-size:14px}.day .tx small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details>summary{list-style:none;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"\25BE";margin-left:auto;padding-left:10px}details[open]>summary::after{transform:rotate(180deg)}
+details>summary::after{content:"\25BE";margin-left:auto;padding-left:10px;color:var(--muted)}details[open]>summary::after{transform:rotate(180deg)}
+ul.memo{margin:4px 0 0;padding-left:20px;font-size:14px}ul.memo li{margin:3px 0}
 </style>
 </head>
 <body>
 <main>
-<header><h1>ベストコンディション分析</h1><p class="tag">Find what makes your best day.</p><span class="chip" id="chip" hidden></span></header>
+<header><h1>ベストコンディション分析</h1><p class="tag">Find what makes your best day.</p><span class="chip" id="chip"></span></header>
 <div id="view"></div>
 </main>
 <nav class="nav" id="nav">
-<button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>記録</button>
-<button data-tab="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>履歴</button>
+<button data-tab="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>記録</button>
+<button data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>週ごと</button>
 <button data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>分析</button>
-<button data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>設定</button>
+<button data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>設定</button>
 </nav>
 
 <script>
 (function(){
 "use strict";
-var KEY="best-condition-v2",DOW="日月火水木金土",MIN_N=7;
-var S,tab="today",day=null,msg="",DEMO=false,DEMO_E=null;
+var KEY="best-condition-v3",DOW="日月火水木金土",MIN_N=7;
+var S,tab="rec",day=null,msg="",DEMO=false,DEMO_E=null;
 var $=function(i){return document.getElementById(i)};
 function pad(n){return String(n).padStart(2,"0")}
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
@@ -126,301 +130,209 @@ function P(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
 function addD(s,n){var d=P(s);d.setDate(d.getDate()+n);return iso(d)}
 function okd(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")}
 function lab(s){var d=P(s);return(d.getMonth()+1)+"/"+d.getDate()+"("+DOW[d.getDay()]+")"}
+function md(s){var d=P(s);return(d.getMonth()+1)+"/"+d.getDate()}
 var TODAY=iso(new Date());
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function r1(v){return(Math.round(v*10)/10).toFixed(1)}
-function sgn(v){return(v>=0?"+":"−")+r1(Math.abs(v))}
-function num(v){return typeof v==="number"&&isFinite(v)}
+function r1(v){return v==null?"-":(Math.round(v*10)/10).toFixed(1)}
+function n5(v){return typeof v==="number"&&v>=1&&v<=5}
+function avg(a){a=a.filter(n5);return a.length?a.reduce(function(s,v){return s+v},0)/a.length:null}
 
-/* ---------- 「調子が良い」の目印(自己評価の物差し) ---------- */
-var MARKERS=["足がよく動く","ボールがよく見える","迷わず振り切れる","体が軽い","打球感が良い","集中が続く","ミスしても引きずらない","練習が楽しい","自分から声が出る"];
-
-/* ---------- 要因(練習の前の状態・環境) ----------
-   kind: one=1つ選ぶ / num=数値(区切って分析) / multi=いくつでも / text=自由入力(同じ言葉ごとに分析) */
-var FACTORS=[
- {k:"sleepH",l:"睡眠時間",kind:"num",def:7,min:3,max:12,step:.5,u:"時間",
-  bins:[[0,6,"6時間未満"],[6,7,"6〜7時間"],[7,8,"7〜8時間"],[8,99,"8時間以上"]]},
- {k:"sleepQ",l:"眠りの深さ",kind:"one",opts:["ぐっすり","ふつう","浅い"]},
- {k:"fatigue",l:"練習前の体の疲れ",kind:"one",opts:["少ない","ふつう","多い"]},
- {k:"meal",l:"練習前の食事",kind:"one",opts:["しっかり","軽く","食べていない"]},
- {k:"mood",l:"練習前の気分",kind:"one",opts:["良い","ふつう","悪い"]},
- {k:"busy",l:"学校・仕事の忙しさ",kind:"one",opts:["少ない","ふつう","多い"]},
- {k:"warmup",l:"練習前のアップ・準備",kind:"one",opts:["しっかり","少し","なし"]},
- {k:"theme",l:"練習のテーマを決めていた",kind:"one",opts:["はい","いいえ"]},
- {k:"slot",l:"練習の時間帯",kind:"one",opts:["朝","昼","夕方","夜"]},
- {k:"menu",l:"練習の内容",kind:"multi",opts:["球出し","ラリー","ポイント練習","試合形式","サーブ","フィジカル"]},
- {k:"partner",l:"練習相手・メンバー",kind:"text",ph:"例:Aクラス、田中さん"}
+/* ---------- 記録の項目 ---------- */
+var SCORES=[
+ {k:"mind",l:"メンタル",hint:"モチベーション・気分",lo:"1 とても悪い",hi:"5 とても良い"},
+ {k:"body",l:"体調",hint:"疲れ・痛み・体の軽さ",lo:"1 とても悪い",hi:"5 とても良い"},
+ {k:"perf",l:"パフォーマンス",hint:"今日の練習で、自分の力をどれだけ出せたか",lo:"1 まったく出せず",hi:"5 最高"}
 ];
-var FMAP={};FACTORS.forEach(function(f){FMAP[f.k]=f});
+// 「関係していると思うこと」は分類を1つ選ぶ(言葉だけだと集計できないため)。具体的な言葉は任意で足す
+var CATS=["睡眠","疲れ・痛み","食事","気持ち・やる気","練習内容","練習相手・仲間","学校・仕事","家族・友だち","天気・環境","その他"];
 
-function blank(){var on={};FACTORS.forEach(function(f){on[f.k]=true});return{name:"",setup:false,markers:[],on:on,habits:[],entries:{},exp:{text:"",start:""}}}
+function blank(){return{name:"",entries:{}}}
 function norm(o){
- var b=blank();if(!o||typeof o!=="object")return b;
+ if(!o||typeof o!=="object")return blank();
  if(typeof o.name!=="string")o.name="";
- o.setup=!!o.setup;
- if(!Array.isArray(o.markers))o.markers=[];
- if(!o.on||typeof o.on!=="object")o.on=b.on;FACTORS.forEach(function(f){if(typeof o.on[f.k]!=="boolean")o.on[f.k]=true});
- if(!Array.isArray(o.habits))o.habits=[];o.habits=o.habits.filter(function(x){return typeof x==="string"&&x.trim()});
  if(!o.entries||typeof o.entries!=="object")o.entries={};
- Object.keys(o.entries).forEach(function(k){var e=o.entries[k];if(!okd(k)||!e||typeof e!=="object"){delete o.entries[k];return}
-  if(!Array.isArray(e.mk))e.mk=[];if(!Array.isArray(e.menu))e.menu=[];if(!e.hab||typeof e.hab!=="object")e.hab={}});
- if(!o.exp||typeof o.exp!=="object")o.exp=b.exp;if(typeof o.exp.text!=="string")o.exp.text="";
+ Object.keys(o.entries).forEach(function(k){var e=o.entries[k];if(!okd(k)||!e||typeof e!=="object")delete o.entries[k]});
  return o
 }
 function load(){S=blank();try{var r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg="この端末に保存できませんでした。"}}
-function lastEntry(before){var ks=Object.keys(S.entries).filter(function(k){return k<before}).sort();return ks.length?S.entries[ks[ks.length-1]]:null}
-// 記録を作るとき、睡眠時間などの数値は前回の値から始める(毎日の入力を短くするため)
-function entry(d,create){var e=S.entries[d];if(!e&&create){e=S.entries[d]={score:null,mk:[],menu:[],hab:{},memo:""};var prev=lastEntry(d);FACTORS.forEach(function(f){if(f.kind==="num")e[f.k]=prev&&num(prev[f.k])?prev[f.k]:f.def})}return e}
-function scored(E){return Object.keys(E).sort().map(function(k){return{d:k,e:E[k]}}).filter(function(x){return num(x.e.score)})}
-
-/* ---------- 分析 ----------
-   要因ごとに、選んだ内容(水準)別の「調子の平均」を出し、いちばん高い水準と低い水準の差で並べる。
-   くらべるのは2日以上ある水準だけ。両方が3日以上そろっているときを「目安あり(firm)」とする。 */
-function levelsOf(f,e){
- var v=e[f.k];
- if(f.kind==="num"){if(!num(v))return[];for(var i=0;i<f.bins.length;i++)if(v>=f.bins[i][0]&&v<f.bins[i][1])return[f.bins[i][2]];return[]}
- if(f.kind==="one")return v?[v]:[];
- if(f.kind==="text"){v=(v||"").trim();return v?[v]:[]}
- return[]
-}
-function groupStats(L,keyFn,order){
- var g={};L.forEach(function(x){keyFn(x.e).forEach(function(k){(g[k]=g[k]||[]).push(x.e.score)})});
- var keys=order?order.filter(function(k){return g[k]}):Object.keys(g);
- return keys.map(function(k){var a=g[k];return{k:k,n:a.length,m:a.reduce(function(s,v){return s+v},0)/a.length}})
-}
-function analyze(E,dm){
- var L=scored(E),R={n:L.length,mean:0,fac:[],ready:L.length>=MIN_N,L:L};
- if(!L.length)return R;
- R.mean=L.reduce(function(s,x){return s+x.e.score},0)/L.length;
- function push(id,label,lv){
-  var ok=lv.filter(function(x){return x.n>=2});if(ok.length<2)return;
-  var best=ok.reduce(function(a,b){return b.m>a.m?b:a}),worst=ok.reduce(function(a,b){return b.m<a.m?b:a});
-  R.fac.push({id:id,l:label,lv:lv,best:best,worst:worst,gap:best.m-worst.m,firm:best.n>=3&&worst.n>=3})
- }
- FACTORS.forEach(function(f){
-  if(!S.on[f.k]&&!dm)return;
-  if(f.kind==="multi"){ // いくつでも選べるものは、内容ごとに「あり / なし」でくらべる
-   f.opts.forEach(function(o){push(f.k+":"+o,f.l+":"+o,groupStats(L,function(e){return(e[f.k]||[]).indexOf(o)>=0?["あり"]:["なし"]},["あり","なし"]))})
-  }else push(f.k,f.l,groupStats(L,function(e){return levelsOf(f,e)},f.kind==="num"?f.bins.map(function(b){return b[2]}):f.opts))
- });
- (dm?["朝ストレッチ"]:S.habits).forEach(function(h){push("hab:"+h,"習慣:"+h,groupStats(L,function(e){var v=e.hab&&e.hab[h];return v===true?["やった"]:v===false?["やらなかった"]:[]},["やった","やらなかった"]))});
- var et=dm?"寝る前のスマホをやめる":S.exp.text;
- if(et)push("exp","試すこと:"+et,groupStats(L,function(e){return e.expT===et&&typeof e.exp==="boolean"?[e.exp?"やった":"やらなかった"]:[]},["やった","やらなかった"]));
- R.fac.sort(function(a,b){return(b.firm-a.firm)||(b.gap-a.gap)});
- return R
-}
-// レシピ = 目安があり、差が1点以上で、いちばん良い水準が全体の平均より上のもの(上位4つ)
-function recipe(R){return R.fac.filter(function(x){return x.firm&&x.gap>=1&&x.best.m>R.mean}).slice(0,4)}
-function recipeTxt(x){
- var k=x.best.k;
- if(x.id.indexOf("hab:")===0||x.id==="exp"){var nm=x.l.replace(/^(習慣|試すこと):/,"");return k==="やった"?nm:"「"+nm+"」をやらない"}
- if(x.id.indexOf(":")>0)return x.l.replace(":","に「")+"」"+(k==="あり"?"を入れる":"を入れない");
- if(x.id==="theme")return k==="はい"?"練習のテーマを決めてから入る":"練習のテーマを決めずに入る";
- return x.l+"が「"+k+"」"
-}
-
-/* ---------- 部品 ---------- */
-function seg(d,k,opts,cur){return'<div class="seg" role="group">'+opts.map(function(o){return'<button type="button" data-a="pick" data-d="'+d+'" data-k="'+esc(k)+'" data-v="'+esc(o)+'" aria-pressed="'+(cur===o)+'">'+esc(o)+'</button>'}).join("")+'</div>'}
-function bool(d,k,cur){return'<div class="seg" role="group">'+[["やった",true],["やらなかった",false]].map(function(x){return'<button type="button" data-a="bool" data-d="'+d+'" data-k="'+esc(k)+'" data-v="'+x[1]+'" aria-pressed="'+(cur===x[1])+'">'+x[0]+'</button>'}).join("")+'</div>'}
-function partners(){var s={};Object.keys(S.entries).forEach(function(k){var v=(S.entries[k].partner||"").trim();if(v)s[v]=1});return Object.keys(s)}
-function demoBar(){return DEMO?'<p class="note">見本(架空)データを表示中です。あなたの記録ではありません。 <button class="small" data-a="demo">見本をやめる</button></p>':''}
-function recipeList(R,rc){return'<ul class="recipe">'+rc.map(function(x){return'<li><span>'+esc(recipeTxt(x))+'</span><span class="up">'+sgn(x.best.m-R.mean)+'</span></li>'}).join("")+'</ul>'}
-
-/* ---------- 初回設定 ---------- */
-function markerPick(){
- var all=MARKERS.concat(S.markers.filter(function(m){return MARKERS.indexOf(m)<0}));
- return'<div class="chips">'+all.map(function(m){return'<button type="button" data-a="mk" data-v="'+esc(m)+'" aria-pressed="'+(S.markers.indexOf(m)>=0)+'">'+esc(m)+'</button>'}).join("")+'</div><div class="irow"><input id="mknew" placeholder="自分の言葉で追加" aria-label="目印を自分の言葉で追加"><button class="btn" data-a="mkadd">追加</button></div><p class="empty" style="margin:4px 0 0">'+S.markers.length+' / 3 個 選択中</p>'
-}
-function habitEdit(){
- return S.habits.map(function(h,i){return'<div class="hab"><span>'+esc(h)+'</span><button class="small" data-a="hdel" data-i="'+i+'">削除</button></div>'}).join("")+
- '<div class="irow"><input id="hnew" placeholder="例:朝ストレッチ" aria-label="確かめたい習慣を追加"><button class="btn" data-a="hadd">追加</button></div>'
-}
-function viewSetup(){
- return'<section><h2>はじめに(1分)</h2><p class="lead">毎日の練習のあとに、<b>今日の調子</b>と<b>練習前の状態</b>を1分で記録します。記録がたまると、調子が良い日に何がそろっているかが見えてきます。</p>'+
- '<label for="nm">お名前</label><input id="nm" data-s="name" value="'+esc(S.name)+'" placeholder="例:山田 太郎">'+
- '<p class="lab">あなたの「調子が良い」の目印を3つ選ぶ<small>毎日の自己評価の物差しにします</small></p>'+markerPick()+
- '<p class="lab">自分で確かめたい習慣<small>任意・あとからでも追加できます</small></p>'+habitEdit()+
- '<div class="row2"><button class="btn wide" data-a="start">記録をはじめる</button></div><p class="msg" role="status">'+esc(msg)+'</p></section>'+
- '<p class="empty">先に分析の画面を見たいときは、下の「分析」から見本データを表示できます。</p>'
-}
+function entry(d,create){var e=S.entries[d];if(!e&&create)e=S.entries[d]={mind:null,body:null,perf:null,off:false,memo:"",cat:"",sign:0,word:""};return e}
+function filled(e){return!!e&&(n5(e.mind)||n5(e.body)||n5(e.perf))}
+function list(E){return Object.keys(E).sort().map(function(k){return{d:k,e:E[k]}}).filter(function(x){return filled(x.e)})}
+function words(cat){var s={};Object.keys(S.entries).forEach(function(k){var e=S.entries[k];if(e.cat===cat&&(e.word||"").trim())s[e.word.trim()]=1});return Object.keys(s)}
+function monday(s){var d=P(s);return addD(s,-((d.getDay()+6)%7))} // 週は月曜はじまり
 
 /* ---------- 記録 ---------- */
-function viewToday(){
- if(!S.setup)return viewSetup();
+function five(d,s,cur,dis){return'<div class="five" role="group" aria-label="'+s.l+'">'+[1,2,3,4,5].map(function(n){return'<button type="button" data-a="sc" data-d="'+d+'" data-k="'+s.k+'" data-v="'+n+'" aria-pressed="'+(cur===n)+'"'+(dis?' disabled':'')+'>'+n+'</button>'}).join("")+'</div>'}
+function viewRec(){
  if(!day)day=TODAY;
- var d=day,e=entry(d,false)||{},done=num(e.score),R=analyze(S.entries),rc=R.ready?recipe(R):[],h='';
- if(rc.length||S.exp.text)h+='<section><h3>調子が良い日のレシピ</h3>'+(rc.length?recipeList(R,rc)+'<p class="empty" style="margin:4px 0 0">右の数字:そうだった日の調子が、平均より何点高いか。</p>':'')+(S.exp.text?'<p class="anchor" style="margin:10px 0 0">今週試すこと:<b>'+esc(S.exp.text)+'</b></p>':'')+'</section>';
- h+='<section><div class="datebar"><button data-a="dprev" aria-label="前の日">‹</button><input type="date" id="dt" value="'+d+'" max="'+TODAY+'" aria-label="記録する日"><button data-a="dnext" aria-label="次の日"'+(d>=TODAY?' disabled':'')+'>›</button></div>'+
- '<p class="empty" style="text-align:center;margin:6px 0 0">'+(d===TODAY?'今日':lab(d))+'の練習 ・ '+(done?'記録済み(直すと自動で保存されます)':'まだ記録していません')+'</p></section>';
- h+='<section><h2>1. 今日の調子</h2><p class="lead">練習の結果ではなく、「自分の体と気持ちの調子」で付けよう。</p>';
- if(S.markers.length)h+='<p class="anchor">10点の目安:<b>'+esc(S.markers.join("・"))+'</b></p>';
- h+='<div class="score" role="group" aria-label="今日の調子 1から10">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<button type="button" data-a="score" data-d="'+d+'" data-v="'+n+'" aria-pressed="'+(e.score===n)+'">'+n+'</button>'}).join("")+'</div><div class="ends"><span>1 最悪</span><span>10 最高</span></div>';
- if(S.markers.length)h+='<p class="lab">今日あった目印<small>あてはまるものをタップ</small></p><div class="chips">'+S.markers.map(function(m){return'<button type="button" data-a="emk" data-d="'+d+'" data-v="'+esc(m)+'" aria-pressed="'+((e.mk||[]).indexOf(m)>=0)+'">'+esc(m)+'</button>'}).join("")+'</div>';
- h+='</section><section><h2>2. 練習前の状態</h2><p class="lead">練習が始まる前のことを思い出してタップ。睡眠時間は前回の値から始まります。</p>';
- FACTORS.forEach(function(f){if(!S.on[f.k])return;
-  if(f.kind==="num"){var pv=lastEntry(d),v=num(e[f.k])?e[f.k]:(pv&&num(pv[f.k])?pv[f.k]:f.def);
-   h+='<p class="lab">'+f.l+'</p><div class="step"><button type="button" data-a="step" data-d="'+d+'" data-k="'+f.k+'" data-v="-1" aria-label="'+f.l+'を30分減らす">−</button><output>'+v+' <small>'+f.u+'</small></output><button type="button" data-a="step" data-d="'+d+'" data-k="'+f.k+'" data-v="1" aria-label="'+f.l+'を30分増やす">+</button></div>'}
-  else if(f.kind==="one")h+='<p class="lab">'+f.l+'</p>'+seg(d,f.k,f.opts,e[f.k]);
-  else if(f.kind==="multi")h+='<p class="lab">'+f.l+'<small>いくつでも</small></p><div class="chips">'+f.opts.map(function(o){return'<button type="button" data-a="multi" data-d="'+d+'" data-k="'+f.k+'" data-v="'+esc(o)+'" aria-pressed="'+((e[f.k]||[]).indexOf(o)>=0)+'">'+esc(o)+'</button>'}).join("")+'</div>';
-  else h+='<label for="f-'+f.k+'">'+f.l+'</label><input id="f-'+f.k+'" list="pl" data-e="'+f.k+'" data-d="'+d+'" value="'+esc(e[f.k]||"")+'" placeholder="'+esc(f.ph)+'"><datalist id="pl">'+partners().map(function(x){return'<option value="'+esc(x)+'">'}).join("")+'</datalist>'
+ var d=day,e=entry(d,false)||{},done=filled(e);
+ var h='<section><div class="datebar"><button data-a="dprev" aria-label="前の日">‹</button><input type="date" id="dt" value="'+d+'" max="'+TODAY+'" aria-label="記録する日"><button data-a="dnext" aria-label="次の日"'+(d>=TODAY?' disabled':'')+'>›</button></div>'+
+ '<p class="empty" style="text-align:center;margin:6px 0 0">'+(d===TODAY?'今日':lab(d))+' ・ '+(done?'記録済み(直すと自動で保存されます)':'まだ記録していません')+'</p></section><section>';
+ SCORES.forEach(function(s){
+  h+='<p class="lab">'+s.l+'<small>'+s.hint+'</small></p>'+five(d,s,e[s.k],s.k==="perf"&&e.off)+'<div class="ends"><span>'+s.lo+'</span><span>'+s.hi+'</span></div>';
+  if(s.k==="perf")h+='<label class="toggle"><input type="checkbox" data-a="off" data-d="'+d+'"'+(e.off?' checked':'')+'>今日は練習なし(メンタルと体調だけ記録)</label>'
  });
- S.habits.forEach(function(hb){h+='<p class="lab">習慣:'+esc(hb)+'</p>'+bool(d,"hab:"+hb,(e.hab||{})[hb])});
- if(S.exp.text)h+='<p class="lab">今週試すこと:'+esc(S.exp.text)+'</p>'+bool(d,"exp",e.expT===S.exp.text?e.exp:undefined);
- h+='</section><section><h2>3. ひと言<small style="font-size:13px;color:var(--muted);font-weight:500;margin-left:6px">任意</small></h2><label for="memo" style="margin-top:6px">調子が良かった・悪かった理由(自分の考え)</label><textarea id="memo" data-e="memo" data-d="'+d+'" placeholder="例:前の日に早く寝たら、最初から足が動いた">'+esc(e.memo||"")+'</textarea>'+
- '<div class="row2"><button class="btn wide" data-a="saved">記録した</button></div><p class="msg" role="status">'+esc(msg)+'</p></section>';
+ h+='</section><section><label for="memo">一言メモ</label><textarea id="memo" data-e="memo" data-d="'+d+'" placeholder="例:サーブが安定していた。前の日に早く寝た">'+esc(e.memo||"")+'</textarea>';
+ h+='<p class="lab">関係していると思うこと<small>1つ選ぶ</small></p><div class="chips" role="group" aria-label="関係していると思うこと">'+CATS.map(function(c){return'<button type="button" data-a="cat" data-d="'+d+'" data-v="'+esc(c)+'" aria-pressed="'+(e.cat===c)+'">'+esc(c)+'</button>'}).join("")+'</div>';
+ if(e.cat){
+  h+='<p class="lab" style="font-size:15px">「'+esc(e.cat)+'」は、どちらに効いた?</p><div class="seg" role="group"><button type="button" class="p" data-a="sign" data-d="'+d+'" data-v="1" aria-pressed="'+(e.sign===1)+'">良い方に</button><button type="button" class="m" data-a="sign" data-d="'+d+'" data-v="-1" aria-pressed="'+(e.sign===-1)+'">悪い方に</button></div>'+
+  '<label for="wd" style="font-size:15px">具体的に<small>任意</small></label><input id="wd" list="wl" data-e="word" data-d="'+d+'" value="'+esc(e.word||"")+'" placeholder="例:寝不足、試合形式の練習"><datalist id="wl">'+words(e.cat).map(function(w){return'<option value="'+esc(w)+'">'}).join("")+'</datalist>'
+ }
+ return h+'<div class="row2"><button class="btn wide" data-a="saved">記録した</button></div><p class="msg" role="status">'+esc(msg)+'</p></section>'
+}
+
+/* ---------- 週ごと ---------- */
+function weeks(E){
+ var W={};list(E).forEach(function(x){var m=monday(x.d);(W[m]=W[m]||[]).push(x)});
+ return Object.keys(W).sort().reverse().map(function(m){var L=W[m],c={};
+  L.forEach(function(x){if(x.e.cat){var k=x.e.cat+"|"+(x.e.sign||0);c[k]=(c[k]||0)+1}});
+  var top=Object.keys(c).sort(function(a,b){return c[b]-c[a]})[0]||"";
+  return{m:m,L:L,mind:avg(L.map(function(x){return x.e.mind})),body:avg(L.map(function(x){return x.e.body})),perf:avg(L.map(function(x){return x.e.off?null:x.e.perf})),top:top,topN:top?c[top]:0}})
+}
+function topTxt(t){if(!t)return"";var p=t.split("|");return p[0]+(p[1]==="1"?"(良い方に)":p[1]==="-1"?"(悪い方に)":"")}
+function sgTag(e){return e.cat?'<span class="sg '+(e.sign===1?'p':e.sign===-1?'m':'z')+'">'+esc(e.cat)+(e.sign===1?' ＋':e.sign===-1?' −':'')+'</span>':''}
+function dayRow(x){var e=x.e;return'<button class="day" data-a="open" data-d="'+x.d+'"><span class="sc">'+lab(x.d)+'<br>心<b>'+(n5(e.mind)?e.mind:"-")+'</b>体<b>'+(n5(e.body)?e.body:"-")+'</b>パ<b>'+(e.off?"休":n5(e.perf)?e.perf:"-")+'</b></span><span class="tx">'+sgTag(e)+'<small>'+esc(e.memo||"")+'</small></span></button>'}
+function viewWeek(){
+ var E=DEMO?demo():S.entries,W=weeks(E),cur=monday(TODAY);
+ var h='<section><h2>週ごとの平均</h2><p class="lead">月曜〜日曜の平均点(5点満点)。パフォーマンスは練習した日だけで出します。▲▼は前の週とのちがい。</p>'+demoBar();
+ if(!W.length)return h+'<p class="empty">まだ記録はありません。</p></section>';
+ h+='<table class="wk"><thead><tr><th scope="col">週</th><th scope="col">メンタル</th><th scope="col">体調</th><th scope="col">パフォーマンス</th></tr></thead><tbody>'+
+ W.map(function(w,i){var pv=W[i+1],dp=pv&&w.perf!=null&&pv.perf!=null?w.perf-pv.perf:null;
+  return'<tr'+(w.m===cur?' class="cur"':'')+'><td>'+md(w.m)+'〜<small>'+(w.m===cur?'今週・':'')+w.L.length+'日</small></td><td><b>'+r1(w.mind)+'</b></td><td><b>'+r1(w.body)+'</b></td><td><b>'+r1(w.perf)+'</b>'+(dp!=null?'<small>'+(dp>=0?'▲':'▼')+r1(Math.abs(dp))+'</small>':'')+'</td></tr>'}).join("")+'</tbody></table></section>';
+ W.forEach(function(w,i){
+  h+='<section><details'+(i===0?' open':'')+'><summary><span>'+md(w.m)+'〜'+md(addD(w.m,6))+'の週'+(w.m===cur?'(今週)':'')+'</span></summary>'+
+  '<p class="empty" style="margin:0">メンタル '+r1(w.mind)+' ・ 体調 '+r1(w.body)+' ・ パフォーマンス '+r1(w.perf)+(w.top?'<br>いちばん多かった「関係していること」:'+esc(topTxt(w.top))+' '+w.topN+'日':'')+'</p>'+
+  w.L.slice().reverse().map(dayRow).join("")+'</details></section>'});
  return h
 }
 
-/* ---------- 履歴 ---------- */
-function viewHist(){
- var L=scored(S.entries).reverse();
- var h='<section><h2>履歴</h2><p class="lead">タップすると、その日の記録を直せます。</p>';
- if(!L.length)return h+'<p class="empty">まだ記録はありません。</p></section>';
- var avg=L.reduce(function(s,x){return s+x.e.score},0)/L.length;
- h+='<div class="stats"><div class="stat"><b>'+L.length+'</b><span>記録した日</span></div><div class="stat"><b>'+r1(avg)+'</b><span>調子の平均</span></div><div class="stat"><b>'+L.filter(function(x){return x.e.score>=8}).length+'</b><span>8点以上の日</span></div></div></section>';
- L.forEach(function(x){var e=x.e,sub=[];
-  if(num(e.sleepH))sub.push("睡眠 "+e.sleepH+"時間");if(e.fatigue)sub.push("疲れ "+e.fatigue);if(e.warmup)sub.push("アップ "+e.warmup);if(e.memo)sub.push(e.memo);
-  h+='<button class="ent" data-a="open" data-d="'+x.d+'"><span class="sc'+(e.score>=8?' hi':'')+'" aria-label="調子 '+e.score+'">'+e.score+'</span><span class="tx"><b>'+lab(x.d)+'</b><small>'+esc(sub.join(" ・ ")||"—")+'</small></span></button>'});
- return h
+/* ---------- 分析 ----------
+   ・メンタル(体調)が「高い 4〜5 / ふつう 3 / 低い 1〜2」の日ごとに、パフォーマンスの平均をくらべる
+   ・メンタル × 体調の組み合わせ(4〜5 / 1〜3)ごとのパフォーマンスの平均
+   ・パフォーマンスが高い日(4〜5)と低い日(1〜2)に多かった「関係していること」を数える */
+var LV=[["高い(4〜5)",function(v){return v>=4}],["ふつう(3)",function(v){return v===3}],["低い(1〜2)",function(v){return v<=2}]];
+function byLevel(L,k){return LV.map(function(l){var a=L.filter(function(x){return n5(x.e[k])&&l[1](x.e[k])}).map(function(x){return x.e.perf});return{k:l[0],n:a.length,m:avg(a)}})}
+function levelBlock(L,s){
+ var lv=byLevel(L,s.k),ok=lv.filter(function(x){return x.n>=2}),best=ok.length?ok.reduce(function(a,b){return b.m>a.m?b:a}):null;
+ var gap=lv[0].n>=2&&lv[2].n>=2?lv[0].m-lv[2].m:null;
+ var h='<div class="blk"><h3>'+s.l+'が高い日・低い日の、パフォーマンス</h3>';
+ lv.forEach(function(v){h+='<div class="lv'+(v===best?' best':'')+(v.n<2?' thin':'')+'"><span class="k">'+v.k+'</span><span class="b"><i style="width:'+(v.m==null?0:v.m/5*100)+'%"></i></span><span class="v">'+(v.m==null?'-':r1(v.m))+'<small>'+v.n+'日</small></span></div>'});
+ return{h:h+'</div>',gap:gap}
 }
-
-/* ---------- 分析 ---------- */
-function demoEntries(){
- var seed=7,rnd=function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},pick=function(a){return a[Math.floor(rnd()*a.length)]};
- var E={};
- for(var i=0;i<35;i++){
-  if(rnd()<.15)continue;
-  var d=addD(TODAY,-i),e={mk:[],menu:[],hab:{},memo:""};
-  e.sleepH=Math.round((5.5+rnd()*3.5)*2)/2;e.sleepQ=pick(["ぐっすり","ふつう","ふつう","浅い"]);e.fatigue=pick(["少ない","ふつう","ふつう","多い"]);
-  e.meal=pick(["しっかり","しっかり","軽く","食べていない"]);e.mood=pick(["良い","ふつう","ふつう","悪い"]);e.busy=pick(["少ない","ふつう","多い"]);
-  e.warmup=pick(["しっかり","少し","なし"]);e.theme=rnd()<.5?"はい":"いいえ";e.slot=pick(["夕方","夕方","夜","朝"]);
-  e.menu=["球出し","ラリー","ポイント練習","試合形式","サーブ","フィジカル"].filter(function(){return rnd()<.4});
-  e.partner=pick(["Aクラス","Bクラス","個人レッスン"]);e.hab["朝ストレッチ"]=rnd()<.5;
-  if(i<12){e.expT="寝る前のスマホをやめる";e.exp=rnd()<.6}
-  var s=5.2+(e.sleepH>=7?1.3:-.4)+(e.fatigue==="多い"?-1.8:e.fatigue==="少ない"?.6:0)+(e.warmup==="しっかり"?1:e.warmup==="なし"?-.8:0)+(e.theme==="はい"?.9:0)+(e.meal==="食べていない"?-1:0)+(e.exp===true?.8:0)+(rnd()*1.6-.8);
-  e.score=Math.max(1,Math.min(10,Math.round(s)));
-  e.mk=e.score>=8?["足がよく動く","ボールがよく見える"]:[];
-  e.memo=e.score>=8?pick(["前の日に早く寝た","アップを長めにした","テーマを決めて入った"]):e.score<=4?pick(["寝不足","テスト前で疲れていた","アップの時間がなかった"]):"";
-  E[d]=e}
- return E
+function quad(L){
+ function cell(mh,bh){var a=L.filter(function(x){return n5(x.e.mind)&&n5(x.e.body)&&(x.e.mind>=4)===mh&&(x.e.body>=4)===bh}).map(function(x){return x.e.perf});return{n:a.length,m:avg(a)}}
+ var c=[cell(true,true),cell(true,false),cell(false,true),cell(false,false)],ok=c.filter(function(x){return x.n>=2}),top=ok.length?ok.reduce(function(a,b){return b.m>a.m?b:a}):null;
+ function td(x,l){return'<div class="c'+(x===top?' top':'')+'" role="cell" aria-label="'+l+' パフォーマンス平均 '+(x.n?r1(x.m):'なし')+' '+x.n+'日"><b>'+(x.n?r1(x.m):'-')+'</b><small>'+x.n+'日</small></div>'}
+ return'<div class="blk"><h3>メンタル × 体調の組み合わせ</h3><p class="empty" style="margin:0">それぞれの組み合わせの日の、パフォーマンスの平均。濃い色がいちばん高い組み合わせ。</p><div class="quad">'+
+ '<span></span><span class="h">体調 4〜5</span><span class="h">体調 1〜3</span>'+
+ '<span class="r">メンタル<br>4〜5</span>'+td(c[0],"メンタル4〜5・体調4〜5")+td(c[1],"メンタル4〜5・体調1〜3")+
+ '<span class="r">メンタル<br>1〜3</span>'+td(c[2],"メンタル1〜3・体調4〜5")+td(c[3],"メンタル1〜3・体調1〜3")+'</div></div>'
 }
-function trend(L,mean){
- var pts=L.slice(-28),W=320,H=150,l=22,r=8,t=10,b=22,n=pts.length;
- if(n<2)return"";
- var X=function(i){return l+i/(n-1)*(W-l-r)},Y=function(v){return t+(10-v)/9*(H-t-b)};
- var s='';[1,5,10].forEach(function(v){s+='<line class="grid" x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(l-6)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'</text>'});
- s+='<line class="avg" x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(mean)+'" y2="'+Y(mean)+'"/>';
- s+='<polyline class="ln" points="'+pts.map(function(x,i){return X(i)+","+Y(x.e.score)}).join(" ")+'"/>';
- pts.forEach(function(x,i){s+='<circle class="pt" cx="'+X(i)+'" cy="'+Y(x.e.score)+'" r="4"><title>'+esc(lab(x.d)+" 調子 "+x.e.score)+'</title></circle>'});
- s+='<text x="'+(W-r)+'" y="'+(Y(mean)-5)+'" text-anchor="end">平均 '+r1(mean)+'</text>';
- s+='<text x="'+l+'" y="'+(H-6)+'">'+lab(pts[0].d)+'</text><text x="'+(W-r)+'" y="'+(H-6)+'" text-anchor="end">'+lab(pts[n-1].d)+'</text>';
- return'<p class="lab" style="margin:12px 0 0">調子の推移(直近'+n+'回)</p><svg class="trend" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc("調子の推移:"+pts.map(function(x){return lab(x.d)+" "+x.e.score}).join("、"))+'">'+s+'</svg>'
-}
-function facCard(x){
- var h='<div class="fac"><h3>'+esc(x.l)+'<span>差 '+r1(x.gap)+'点</span></h3>';
- x.lv.forEach(function(v){h+='<div class="lv'+(v===x.best?' best':'')+(v.n<2?' thin':'')+'"><span class="k">'+esc(v.k)+'</span><span class="b"><i style="width:'+(v.m*10)+'%"></i></span><span class="v">'+r1(v.m)+'<small>'+v.n+'日</small></span></div>'});
- return h+'<p>「'+esc(x.best.k)+'」の日は調子が平均 <b>'+r1(x.best.m)+'</b>、「'+esc(x.worst.k)+'」の日は <b>'+r1(x.worst.m)+'</b>。'+(x.firm?'':'<span class="empty">(日数が少ないので参考)</span>')+'</p></div>'
-}
-function avgBetween(E,from,to){var a=scored(E).filter(function(x){return x.d>=from&&x.d<=to}).map(function(x){return x.e.score});return a.length?a.reduce(function(s,v){return s+v},0)/a.length:null}
+function tally(L,fn){var c={};L.filter(fn).forEach(function(x){var e=x.e;if(!e.cat)return;var k=e.cat+"|"+(e.sign||0);c[k]=(c[k]||0)+1});
+ return Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,5).map(function(k){var p=k.split("|");return{cat:p[0],sign:+p[1],n:c[k]}})}
+function tallyList(T){return T.length?'<ul class="tally">'+T.map(function(t){return'<li><span class="sg '+(t.sign===1?'p':t.sign===-1?'m':'z')+'">'+(t.sign===1?'良い方に':t.sign===-1?'悪い方に':'どちらとも')+'</span>'+esc(t.cat)+'<span class="n">'+t.n+'日</span></li>'}).join("")+'</ul>':'<p class="empty">まだありません。</p>'}
 function viewAna(){
- var E=DEMO?(DEMO_E||(DEMO_E=demoEntries())):S.entries,R=analyze(E,DEMO);
- var h='<section><h2>分析</h2><p class="lead">調子が良い日に、何がそろっているかを見つけます。</p>'+demoBar();
- if(!R.ready){
-  h+='<p class="note">分析は、記録が'+MIN_N+'日分たまると始まります(いま '+R.n+' 日)。毎日の練習のあとに1分だけ続けよう。</p>';
+ var E=DEMO?demo():S.entries,all=list(E),L=all.filter(function(x){return!x.e.off&&n5(x.e.perf)});
+ var h='<section><h2>分析</h2><p class="lead">どんな日にパフォーマンスが上がりやすいか、何が関係しているかを見つけます。</p>'+demoBar();
+ if(L.length<MIN_N){
+  h+='<p class="note">分析は、パフォーマンスを記録した日が'+MIN_N+'日分たまると始まります(いま '+L.length+' 日)。</p>';
   if(!DEMO)h+='<div class="row2"><button class="small" data-a="demo">見本データで分析を見てみる</button></div>';
   return h+'</section>'
  }
- var a1=avgBetween(E,addD(TODAY,-6),TODAY),a0=avgBetween(E,addD(TODAY,-13),addD(TODAY,-7));
- h+='<div class="stats"><div class="stat"><b>'+R.n+'</b><span>記録した日</span></div><div class="stat"><b>'+r1(R.mean)+'</b><span>調子の平均</span></div><div class="stat"><b>'+(a1==null?"-":r1(a1))+'</b><span>直近7日の平均'+(a1!=null&&a0!=null?'(その前 '+r1(a0)+')':'')+'</span></div></div>'+trend(R.L,R.mean)+'</section>';
- var rc=recipe(R);
- h+='<section><h2>調子が良い日のレシピ</h2><p class="lead">調子との関係がはっきりしている要因です(くらべる両方が3日以上・差が1点以上)。右の数字は、平均より何点高いか。</p>'+
- (rc.length?recipeList(R,rc):'<p class="empty">まだはっきりした要因はありません。記録を続けよう。</p>')+'</section>';
- h+='<section><h2>要因ごとの調子</h2><p class="lead">それぞれの日の「調子の平均」(10点満点)。差が大きい順です。濃い棒が、いちばん調子が良かった内容です。</p>'+
- (R.fac.length?R.fac.filter(function(x){return x.gap>=.5}).map(facCard).join(""):'<p class="empty">くらべられる要因がまだありません。</p>')+
- (R.fac.some(function(x){return x.gap<.5})?'<details style="margin-top:8px"><summary>差が小さい要因('+R.fac.filter(function(x){return x.gap<.5}).length+'個)</summary>'+R.fac.filter(function(x){return x.gap<.5}).map(facCard).join("")+'</details>':'')+'</section>';
- h+='<section><h2>来週、試すことを1つ決める</h2><p class="lead">レシピから1つ選んで、1週間やってみよう。「やった日」と「やらなかった日」の調子をくらべて、本当に効くかを確かめます。</p>';
- if(DEMO)h+='<p class="empty">見本では「寝る前のスマホをやめる」を試している例を表示しています(上の「試すこと」)。</p>';
- else{
-  if(S.exp.text)h+='<p class="anchor">いま試していること:<b>'+esc(S.exp.text)+'</b>('+(okd(S.exp.start)?lab(S.exp.start)+'から':'')+')</p>';
-  if(rc.length)h+='<div class="chips">'+rc.map(function(x){var t=recipeTxt(x);return'<button type="button" data-a="expick" data-v="'+esc(t)+'" aria-pressed="'+(S.exp.text===t)+'">'+esc(t)+'</button>'}).join("")+'</div>';
-  h+='<div class="irow"><input id="expnew" placeholder="自分で書く(例:寝る前のスマホをやめる)" aria-label="試すことを自分で書く"><button class="btn" data-a="exset">決める</button></div>'+(S.exp.text?'<div class="row2"><button class="small" data-a="exclear">試すことを終える</button></div>':'');
- }
- return h+'</section><p class="empty">※ 調子と「一緒に起きやすいこと」を示しています。原因だと決めつけず、「試すこと」で確かめよう。</p>'
+ h+='<div class="stats"><div class="stat"><b>'+r1(avg(all.map(function(x){return x.e.mind})))+'</b><span>メンタルの平均</span></div><div class="stat"><b>'+r1(avg(all.map(function(x){return x.e.body})))+'</b><span>体調の平均</span></div><div class="stat"><b>'+r1(avg(L.map(function(x){return x.e.perf})))+'</b><span>パフォーマンスの平均</span></div></div><p class="empty" style="margin:0">記録 '+all.length+'日(うち練習 '+L.length+'日)</p></section>';
+ var bm=levelBlock(L,SCORES[0]),bb=levelBlock(L,SCORES[1]),find;
+ if(bm.gap!=null&&bb.gap!=null){
+  if(Math.abs(bm.gap-bb.gap)<.3)find='メンタルと体調は、同じくらいパフォーマンスに関係しています。';
+  else{var mB=bm.gap>bb.gap;find='あなたのパフォーマンスには、<b>'+(mB?'メンタル':'体調')+'</b>のほうが強く関係しています。'}
+  find+='<br><span class="empty">高い日と低い日のパフォーマンスの差:メンタル '+r1(bm.gap)+'点 ・ 体調 '+r1(bb.gap)+'点</span>'
+ }else find='メンタル・体調の「高い日」と「低い日」が2日以上ずつたまると、どちらが強く関係しているかを出します。';
+ h+='<section><h2>パフォーマンスが上がりやすい日</h2><p class="find">'+find+'</p>'+bm.h+bb.h+quad(L)+'</section>';
+ var hi=L.filter(function(x){return x.e.perf>=4}),lo=L.filter(function(x){return x.e.perf<=2});
+ h+='<section><h2>何が関係しているか</h2><p class="lead">毎日選んだ「関係していると思うこと」を、パフォーマンスが高い日と低い日で数えました。</p>'+
+ '<div class="blk"><h3>パフォーマンスが高い日(4〜5点・'+hi.length+'日)</h3>'+tallyList(tally(L,function(x){return x.e.perf>=4}))+'</div>'+
+ '<div class="blk"><h3>パフォーマンスが低い日(1〜2点・'+lo.length+'日)</h3>'+tallyList(tally(L,function(x){return x.e.perf<=2}))+'</div>';
+ var memos=hi.filter(function(x){return(x.e.memo||"").trim()}).slice(-6).reverse();
+ if(memos.length)h+='<div class="blk"><h3>高い日の一言メモ</h3><ul class="memo">'+memos.map(function(x){return'<li><b>'+md(x.d)+'</b> '+esc(x.e.memo)+'</li>'}).join("")+'</ul></div>';
+ return h+'</section><p class="empty">※ 「一緒に起きやすいこと」を示しています。原因だと決めつけず、コーチと話しながら確かめよう。</p>'
 }
+
+/* ---------- 見本(架空のデータ) ---------- */
+function demo(){
+ if(DEMO_E)return DEMO_E;
+ var seed=11,rnd=function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff},pick=function(a){return a[Math.floor(rnd()*a.length)]},cl=function(v){return Math.max(1,Math.min(5,Math.round(v)))};
+ var E={};
+ for(var i=0;i<42;i++){
+  if(rnd()<.1)continue;
+  var d=addD(TODAY,-i),e={memo:"",cat:"",sign:0,word:"",off:rnd()<.15},sleepBad=rnd()<.3,tired=rnd()<.3;
+  e.body=cl(3.6-(sleepBad?1:0)-(tired?1.2:0)+rnd()*1.2-.4);
+  e.mind=cl(3.1+rnd()*3.2-1.6);
+  e.perf=e.off?null:cl(.75*e.mind+.35*e.body-.4+rnd()*1.2-.6);
+  if(e.off){e.cat=pick(["学校・仕事","家族・友だち"]);e.sign=pick([1,-1])}
+  else if(e.perf>=4){e.cat=pick(["気持ち・やる気","気持ち・やる気","練習内容","睡眠","練習相手・仲間"]);e.sign=1;e.memo=pick(["試合が近くて集中できた","テーマを決めて入った","前の日に早く寝た","仲間と声を出せた","サーブが安定していた"])}
+  else if(e.perf<=2){e.cat=sleepBad?"睡眠":tired?"疲れ・痛み":pick(["気持ち・やる気","学校・仕事"]);e.sign=-1;e.memo=pick(["寝不足で足が動かない","テスト前で集中できなかった","ミスを引きずった","体が重かった"])}
+  else{e.cat=pick(["練習内容","天気・環境","食事",""]);e.sign=e.cat?pick([1,-1]):0}
+  E[d]=e}
+ return DEMO_E=E
+}
+function demoBar(){return DEMO?'<p class="note">見本(架空)データを表示中です。あなたの記録ではありません。 <button class="small" data-a="demo">見本をやめる</button></p>':''}
 
 /* ---------- 設定 ---------- */
 function viewSet(){
- var h='<section><h2>設定</h2><label for="nm">お名前</label><input id="nm" data-s="name" value="'+esc(S.name)+'" placeholder="例:山田 太郎">'+
- '<p class="lab">「調子が良い」の目印(3つまで)</p>'+markerPick()+'<p class="msg" role="status">'+esc(msg)+'</p></section>';
- h+='<section><h3>記録する項目</h3><p class="lead">関係なさそうな項目を外すと、毎日の記録が短くなります。</p>'+FACTORS.map(function(f){return'<label class="chk"><input type="checkbox" data-a="fon" data-k="'+f.k+'"'+(S.on[f.k]?' checked':'')+'>'+esc(f.l)+'</label>'}).join("")+'</section>';
- h+='<section><h3>自分で確かめたい習慣</h3><p class="lead">「やった / やらなかった」で記録して、調子との関係を分析します。</p>'+habitEdit()+'</section>';
- h+='<section><h3>共有・リセット</h3><p class="lead">分析の結果を、コーチに送る用の文章にまとめます。</p><div class="row2"><button class="small" data-a="copy">まとめをコピー</button><button class="small" data-a="reset">すべて消す</button></div></section>';
- return h
+ return'<section><h2>設定</h2><label for="nm" style="margin-top:12px">お名前</label><input id="nm" data-s="name" value="'+esc(S.name)+'" placeholder="例:山田 太郎"></section>'+
+ '<section><h3>共有・リセット</h3><p class="lead">週ごとの平均と分析の結果を、コーチに送る用の文章にまとめます。</p><div class="row2"><button class="small" data-a="copy">まとめをコピー</button><button class="small" data-a="reset">すべて消す</button></div></section>'
+}
+function summary(){
+ var W=weeks(S.entries).slice(0,4),L=list(S.entries).filter(function(x){return!x.e.off&&n5(x.e.perf)});
+ var t="【ベストコンディション分析】"+(S.name||"")+"\n週ごとの平均(メンタル/体調/パフォーマンス):\n"+(W.length?W.map(function(w){return"・"+md(w.m)+"〜 "+r1(w.mind)+" / "+r1(w.body)+" / "+r1(w.perf)+(w.top?"(多かったこと:"+topTxt(w.top)+")":"")}).join("\n"):"・記録なし")+"\n";
+ if(L.length>=MIN_N){var bm=byLevel(L,"mind"),bb=byLevel(L,"body");
+  t+="メンタルが高い日/低い日のパフォーマンス:"+r1(bm[0].m)+" / "+r1(bm[2].m)+"\n体調が高い日/低い日のパフォーマンス:"+r1(bb[0].m)+" / "+r1(bb[2].m)+"\n";
+  var th=tally(L,function(x){return x.e.perf>=4}).slice(0,3),tl=tally(L,function(x){return x.e.perf<=2}).slice(0,3);
+  if(th.length)t+="パフォーマンスが高い日に多い:"+th.map(function(x){return x.cat+"("+x.n+"日)"}).join("、")+"\n";
+  if(tl.length)t+="パフォーマンスが低い日に多い:"+tl.map(function(x){return x.cat+"("+x.n+"日)"}).join("、")+"\n"}
+ return t.trim()
+}
+// クリップボードに書けなかったときは、選択してコピーする方法でもう一度ためす
+function fallbackCopy(s){try{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);return ok}catch(x){return false}}
+function copyText(s,cb){
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(function(){cb(true)},function(){cb(fallbackCopy(s))});
+ else cb(fallbackCopy(s))
 }
 
 /* ---------- 共通 ---------- */
-function summary(){
- var R=analyze(S.entries),t="【ベストコンディション分析】"+(S.name||"")+"\n記録:"+R.n+"日(調子の平均 "+(R.n?r1(R.mean):"-")+")\n";
- if(S.markers.length)t+="調子が良いの目印:"+S.markers.join("・")+"\n";
- if(R.ready){var rc=recipe(R);t+="調子が良い日のレシピ:\n"+(rc.length?rc.map(function(x){return"・"+recipeTxt(x)+"(平均より"+sgn(x.best.m-R.mean)+")"}).join("\n"):"・まだはっきりしない")+"\n";
-  if(R.fac.length)t+="差が大きい要因:"+R.fac.slice(0,3).map(function(x){return x.l+"("+r1(x.gap)+"点)"}).join("、")+"\n"}
- else t+="分析:記録が"+MIN_N+"日未満のため、まだ\n";
- if(S.exp.text)t+="いま試していること:"+S.exp.text+"\n";
- return t.trim()
-}
-function copyText(s){
- var ok=false;try{if(navigator.clipboard){navigator.clipboard.writeText(s);ok=true}}catch(x){}
- if(!ok){try{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");document.body.removeChild(ta)}catch(x){}}
- return ok
-}
 function head(){
- var c=$("chip"),n=scored(S.entries).length,t=S.entries[TODAY];
- c.hidden=!S.setup;c.textContent="今日の記録 "+(t&&num(t.score)?"済み":"まだ")+" ・ "+n+"日分"+(n<MIN_N?"(分析まであと"+(MIN_N-n)+"日)":"");
+ $("chip").textContent="今日の記録 "+(filled(S.entries[TODAY])?"済み":"まだ")+" ・ "+list(S.entries).length+"日分";
  document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===tab)})
 }
-function render(){head();$("view").innerHTML=tab==="today"?viewToday():tab==="hist"?viewHist():tab==="ana"?viewAna():viewSet()}
+function render(){head();$("view").innerHTML=tab==="rec"?viewRec():tab==="week"?viewWeek():tab==="ana"?viewAna():viewSet()}
 function rerender(){var y=window.scrollY;render();window.scrollTo(0,y)}
 
 document.addEventListener("input",function(e){
  var t=e.target;
  if(t.dataset.s){S[t.dataset.s]=t.value;save();return}
- if(t.dataset.e){var en=entry(t.dataset.d,true);en[t.dataset.e]=t.value;save()}
+ if(t.dataset.e){entry(t.dataset.d,true)[t.dataset.e]=t.value;save()}
 });
 document.addEventListener("change",function(e){
  var t=e.target;
  if(t.id==="dt"&&okd(t.value)){day=t.value>TODAY?TODAY:t.value;msg="";rerender();return}
- if(t.dataset.a==="fon"){S.on[t.dataset.k]=t.checked;save()}
+ if(t.dataset.a==="off"){var en=entry(t.dataset.d,true);en.off=t.checked;if(t.checked)en.perf=null;save();rerender()}
 });
-document.addEventListener("keydown",function(e){var m={mknew:"mkadd",hnew:"hadd",expnew:"exset"}[e.target.id];if(e.key==="Enter"&&m){e.preventDefault();var b=document.querySelector('[data-a="'+m+'"]');if(b)b.click()}});
 document.addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;msg="";render();window.scrollTo(0,0);return}
  var a=b.dataset.a,d=b.dataset.d,v=b.dataset.v,en;if(!a)return;
  switch(a){
- case"score":en=entry(d,true);en.score=en.score===+v?null:+v;msg="";break;
- case"pick":en=entry(d,true);en[b.dataset.k]=en[b.dataset.k]===v?null:v;break;
- case"multi":case"emk":en=entry(d,true);var key=a==="emk"?"mk":b.dataset.k,L=en[key]||(en[key]=[]),i=L.indexOf(v);if(i<0)L.push(v);else L.splice(i,1);break;
- case"bool":en=entry(d,true);var bv=v==="true",k=b.dataset.k;
-  if(k==="exp"){if(en.expT===S.exp.text&&en.exp===bv)en.exp=null;else{en.exp=bv;en.expT=S.exp.text}}
-  else{var hn=k.slice(4);en.hab[hn]=en.hab[hn]===bv?null:bv}break;
- case"step":en=entry(d,true);var f=FMAP[b.dataset.k];en[f.k]=Math.max(f.min,Math.min(f.max,(num(en[f.k])?en[f.k]:f.def)+(+v)*f.step));break;
+ case"sc":en=entry(d,true);en[b.dataset.k]=en[b.dataset.k]===+v?null:+v;msg="";break;
+ case"cat":en=entry(d,true);if(en.cat===v){en.cat="";en.sign=0;en.word=""}else{en.cat=v;en.word=""}break;
+ case"sign":en=entry(d,true);en.sign=en.sign===+v?0:+v;break;
  case"dprev":day=addD(day,-1);msg="";break;
  case"dnext":if(day<TODAY)day=addD(day,1);msg="";break;
- case"saved":en=entry(day,false);msg=en&&num(en.score)?"記録しました。おつかれさま!":"「今日の調子」の点数を選んでください。";break;
- case"open":day=d;tab="today";msg="";render();window.scrollTo(0,0);return;
- case"mk":var mi=S.markers.indexOf(v);msg="";if(mi>=0)S.markers.splice(mi,1);else if(S.markers.length<3)S.markers.push(v);else msg="目印は3つまでです。先にどれかを外してください。";break;
- case"mkadd":var mn=$("mknew"),mt=mn.value.trim();if(!mt){mn.focus();return}if(S.markers.indexOf(mt)>=0)break;if(S.markers.length>=3){msg="目印は3つまでです。先にどれかを外してください。";break}S.markers.push(mt);msg="";break;
- case"hadd":var hi2=$("hnew"),ht=hi2.value.trim();if(!ht){hi2.focus();return}if(S.habits.indexOf(ht)<0)S.habits.push(ht);break;
- case"hdel":S.habits.splice(+b.dataset.i,1);break;
- case"start":if(!S.markers.length){msg="目印を1つ以上選んでください。";rerender();return}S.setup=true;msg="";day=TODAY;save();render();window.scrollTo(0,0);return;
+ case"saved":msg=filled(entry(day,false))?"記録しました。おつかれさま!":"点数を1つ以上選んでください。";break;
+ case"open":if(DEMO)return;day=d;tab="rec";msg="";render();window.scrollTo(0,0);return;
  case"demo":DEMO=!DEMO;render();window.scrollTo(0,0);return;
- case"expick":S.exp={text:v,start:TODAY};break;
- case"exset":var xi=$("expnew"),xt=xi.value.trim();if(!xt){xi.focus();return}S.exp={text:xt,start:TODAY};break;
- case"exclear":S.exp={text:"",start:""};break;
- case"copy":var ok=copyText(summary());b.textContent=ok?"コピーしました":"コピーできませんでした";return;
+ case"copy":copyText(summary(),function(ok){b.textContent=ok?"コピーしました":"コピーできませんでした"});return;
  case"reset":b.dataset.a="reset2";b.textContent="本当に全部消す";return;
- case"reset2":S=blank();day=null;msg="";DEMO=false;save();tab="today";render();window.scrollTo(0,0);return;
+ case"reset2":S=blank();day=null;msg="";DEMO=false;save();tab="rec";render();window.scrollTo(0,0);return;
  default:return}
  save();rerender()
 });
