@@ -206,7 +206,7 @@ function viewDefine(first){
  var custom=S.signs.filter(function(s){return all.indexOf(s)<0});
  var h='<section><h2>'+(first?'はじめに:':'')+'あなたのピークを決める</h2><p class="lead">これまでで一番良いプレーができた日を思い出してください。そのとき、あなたはどんな状態でしたか?</p>'+
  '<label for="best">その日のこと<small>任意</small></label><textarea id="best" data-s="best" placeholder="例:中2の夏の県大会。最初から足が動いて、何も考えずに振り切れた">'+esc(S.best)+'</textarea>'+
- '<p class="lab">そのときの状態を選ぶ<small>3〜5個がおすすめ</small></p><p class="empty" style="margin:0">選んだものが「ピークのサイン」になります。毎日このサインがいくつ出たかで、ピークの日かどうかを決めます。</p>';
+ '<p class="lab">そのときの状態を選ぶ<small>3〜5個がおすすめです</small></p><p class="empty" style="margin:0">選んだものが「ピークのサイン」になります。毎日このサインがいくつ出たかで、ピークの日かどうかを決めます。</p>';
  ASPECTS.forEach(function(a){h+='<div class="aspect"><h3>'+a[0]+'</h3><div class="chips">'+a[1].map(function(s){return'<button type="button" data-a="sign" data-v="'+esc(s)+'" aria-pressed="'+(S.signs.indexOf(s)>=0)+'">'+esc(s)+'</button>'}).join("")+'</div></div>'});
  h+='<div class="aspect"><h3>自分の言葉で</h3>'+(custom.length?'<div class="chips">'+custom.map(function(s){return'<button type="button" data-a="sign" data-v="'+esc(s)+'" aria-pressed="true">'+esc(s)+'</button>'}).join("")+'</div>':'')+
  '<div class="irow"><input id="signnew" maxlength="24" placeholder="例:ラケットが軽く感じる" aria-label="ピークのサインを自分の言葉で追加"><button class="btn" data-a="signadd">追加</button></div></div>'+
@@ -230,7 +230,7 @@ function viewRec(){
  // 1. 点数
  h+='<section><h2>1. 今日の点数</h2>';
  SCORES.forEach(function(s){h+='<p class="lab">'+s.l+'<small>'+s.hint+'</small></p>'+five(d,s,e[s.k],s.k==="perf"&&e.off)+'<div class="ends"><span>1 とても悪い</span><span>10 とても良い</span></div>';
-  if(s.k==="perf")h+='<label class="toggle"><input type="checkbox" data-a="off" data-d="'+d+'"'+(e.off?' checked':'')+'>今日は練習・試合なし(メンタルと体調だけ記録)</label>'});
+  if(s.k==="perf")h+='<label class="toggle"><input type="checkbox" data-a="off" data-d="'+d+'"'+(e.off?' checked':'')+'>今日は練習・試合をしていません(メンタルと体調だけ記録します)</label>'});
  h+='</section>';
  // 2. ピークのサイン
  if(!e.off){var hn=hits(S,e),pk=isPeak(S,e);
@@ -312,7 +312,7 @@ function viewAna(){
  h+='<section><h2>ピークにつながる行動</h2><p class="lead">自分でコントロールできることについて、<b>それをした日にピークの日がどれくらいあったか</b>をくらべます。</p><p class="note">ふだんは、練習・試合をした日の<b>'+tenTxt(base)+'</b>がピークの日です。<br>ある行動をした日に、ふだんより<b>多く</b>ピークの日があれば、その行動はピークにつながっている可能性があります(「ふだんより多い」の印)。</p>'+
  (C.length?C.map(function(o){return actRow(o,base,true,st)}).join(""):'<p class="empty">まだありません。毎日の「関係していそうなこと」で「コントロールできる」を選ぶと、ここに出ます。</p>')+
  (DEMO?'':'<p class="empty" style="margin:10px 0 0">効きそうな行動は、「☆ 行動ルールにする」を押すと「私のピーク」に残せます。</p>')+'</section>';
- h+='<section><h2>コントロールできないこと</h2><p class="lead">自分では変えられないことです。それがあった日にピークの日がどれくらいあったかを見て、起きたときにどうするかを決めておこう。</p>'+
+ h+='<section><h2>コントロールできないこと</h2><p class="lead">自分では変えられないことです。それがあった日にピークの日がどれくらいあったかを見て、起きたときにどうするかを決めておきましょう。</p>'+
  (U.length?U.map(function(o){return actRow(o,base,false,st)}).join(""):'<p class="empty">まだありません。</p>')+
  (N.length?'<p class="empty" style="margin:10px 0 0">コントロールできるか未選択:'+esc(N.map(function(o){return o.t}).join("、"))+'</p>':'')+'</section>';
  // メンタル・体調とピーク
@@ -326,7 +326,7 @@ function viewAna(){
  // サインの出やすさ
  h+='<section><h2>よく出るサイン・出にくいサイン</h2><p class="lead">練習・試合をした日に、それぞれのサインが出た割合です。出にくいサインが、これから伸ばせるところです。</p>'+
  st.signs.map(function(s){var r=P.filter(function(x){return(x.e.sg||[]).indexOf(s)>=0}).length/P.length;return'<div class="lv"><span class="k" style="font-size:13px">'+esc(s)+'</span><span class="b"><i style="width:'+r*100+'%"></i></span><span class="v">'+pct(r)+'</span></div>'}).join("")+'</section>';
- return h+'<p class="empty">※ ここに出るのは「一緒に起きやすいこと」で、原因とは限りません。行動ルールを実際に試して確かめよう。</p>'
+ return h+'<p class="empty">※ ここに出るのは「一緒に起きやすいこと」で、原因とは限りません。行動ルールを実際に試して確かめましょう。</p>'
 }
 
 /* ---------- 私のピーク ---------- */
@@ -377,7 +377,7 @@ function fallbackCopy(s){try{var ta=document.createElement("textarea");ta.value=
 function copyText(s,cb){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(function(){cb(true)},function(){cb(fallbackCopy(s))});else cb(fallbackCopy(s))}
 function head(){
  var c=$("chip");c.hidden=!S.setup;
- if(S.setup){var t=S.entries[TODAY];c.textContent="今日の記録 "+(filled(t)?"済み":"まだ")+(t&&isPeak(S,t)?" ・ ピークの日!":"")+" ・ "+list(S).length+"日分"}
+ if(S.setup){var t=S.entries[TODAY];c.textContent="今日の記録 "+(filled(t)?"済み":"まだ")+(t&&isPeak(S,t)?" ・ 今日はピークの日です!":"")+" ・ "+list(S).length+"日分"}
  $("nav").hidden=!S.setup;
  document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===tab)})
 }
@@ -418,7 +418,7 @@ document.addEventListener("click",function(e){
  case"ictl":en=entry(d,true);var it=en.items[+b.dataset.i],cv=v==="1";it.c=it.c===cv?null:cv;if(typeof it.c==="boolean")S.ctl[it.t]=it.c;break;
  case"dprev":day=addD(day,-1);msg="";break;
  case"dnext":if(day<TODAY)day=addD(day,1);msg="";break;
- case"saved":msg=filled(entry(day,false))?"記録しました。おつかれさま!":"点数を1つ以上選んでください。";break;
+ case"saved":msg=filled(entry(day,false))?"記録しました。おつかれさまでした!":"点数を1つ以上選んでください。";break;
  case"radd":if(S.rules.indexOf(v)<0)S.rules.push(v);break;
  case"rdel":i=S.rules.indexOf(v);if(i>=0)S.rules.splice(i,1);break;
  case"raddin":var rn=$("rulenew"),rv=rn.value.trim().slice(0,30);if(!rv){rn.focus();return}if(S.rules.indexOf(rv)<0)S.rules.push(rv);break;
