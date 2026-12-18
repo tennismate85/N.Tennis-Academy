@@ -109,7 +109,8 @@ table.wk td small{display:block;color:var(--muted);font-size:11px;line-height:1.
 .act:first-of-type{border-top:0}
 .act .tx{flex:1;min-width:0}
 .act .tx b{display:block;font-size:15px}
-.act .tx small{color:var(--muted);font-size:13px}
+.act .tx small{color:var(--muted);font-size:13px;line-height:1.6;display:block;margin-top:2px}
+.act .tx small b.num{display:inline;font-size:14px;color:var(--ink)}
 .act .rt{flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);line-height:1.3}
 .act .rt b{display:block;font-size:18px;color:var(--ink)}
 .tagp{font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:6px;white-space:nowrap;vertical-align:1px}
@@ -280,19 +281,21 @@ function viewGraph(){
 }
 
 /* ---------- 分析 ----------
-   ・ピークの日の割合(ピーク率)
-   ・メンタル/体調の高さ別のピーク率
-   ・「関係していそうなこと」を、書いた日のピーク率でくらべる。
+   ・ピークの日の割合(「10日に何日」で表示)
+   ・メンタル/体調の高さ別に、ピークの日が何日あったか
+   ・「関係していそうなこと」を、それがあった日のうちピークの日の割合でくらべる。
      コントロールできること → ピークにつながる行動・遠ざける行動を見つける
      コントロールできないこと → 起きたときの備えを考える */
 function itemStats(st,P){
  var m={};P.forEach(function(x){(x.e.items||[]).forEach(function(it){var o=m[it.t]||(m[it.t]={t:it.t,n:0,pk:0,c:0,u:0,perf:[]});o.n++;if(isPeak(st,x.e))o.pk++;if(it.c===true)o.c++;if(it.c===false)o.u++;o.perf.push(x.e.perf)})});
  return Object.keys(m).map(function(k){var o=m[k];o.rate=o.pk/o.n;o.pm=avg(o.perf);o.ctl=o.c>=o.u&&o.c>0?true:o.u>0?false:null;return o})
 }
+// 割合を「10日に何日」で言う(パーセントより実感しやすいため)
+function tenTxt(r){var n=Math.round(r*10);return n<1?"10日に1日未満":"10日に"+n+"日"}
 function actRow(o,base,canRule,st){
- var lift=o.rate-base,tag=o.n>=2?(lift>=.2&&o.pk>=2?'<span class="tagp p">ピークにつながりそう</span>':lift<=-.2?'<span class="tagp m">ピークから遠ざけそう</span>':''):'';
+ var lift=o.rate-base,tag=o.n>=2?(lift>=.2&&o.pk>=2?'<span class="tagp p">ふだんより多い</span>':lift<=-.2?'<span class="tagp m">ふだんより少ない</span>':''):'';
  var isRule=st.rules.indexOf(o.t)>=0;
- return'<div class="act"><div class="tx"><b>'+esc(o.t)+tag+'</b><small>書いた日 '+o.n+'日 ・ パフォーマンス平均 '+r1(o.pm)+'</small>'+(canRule&&!DEMO&&lift>0&&o.n>=2?'<div class="row2" style="margin-top:6px"><button class="small" data-a="'+(isRule?'rdel':'radd')+'" data-v="'+esc(o.t)+'">'+(isRule?'★ 行動ルールから外す':'☆ 行動ルールにする')+'</button></div>':'')+'</div><div class="rt">ピーク率<b>'+pct(o.rate)+'</b></div></div>'
+ return'<div class="act"><div class="tx"><b>'+esc(o.t)+tag+'</b><small>'+(canRule?'した日':'あった日')+' <b class="num">'+o.n+'日</b>のうち、ピークの日 <b class="num">'+o.pk+'日</b><br>その日のパフォーマンス平均 '+r1(o.pm)+'点</small>'+(canRule&&!DEMO&&lift>0&&o.n>=2?'<div class="row2" style="margin-top:6px"><button class="small" data-a="'+(isRule?'rdel':'radd')+'" data-v="'+esc(o.t)+'">'+(isRule?'★ 行動ルールから外す':'☆ 行動ルールにする')+'</button></div>':'')+'</div></div>'
 }
 function viewAna(){
  var st=D(),all=list(st),P=all.filter(function(x){return!x.e.off&&okS(x.e.perf)});
@@ -303,23 +306,23 @@ function viewAna(){
   return h+'</section>'
  }
  var pk=P.filter(function(x){return isPeak(st,x.e)}),base=pk.length/P.length;
- h+='<div class="stats"><div class="stat"><b>'+pk.length+'</b><span>ピークの日</span></div><div class="stat"><b>'+pct(base)+'</b><span>ピーク率</span></div><div class="stat"><b>'+r1(avg(pk.map(function(x){return x.e.perf})))+'</b><span>ピークの日の<br>パフォーマンス</span></div></div><p class="empty" style="margin:0">練習・試合の日 '+P.length+'日のうち。ピークの日=サインが'+need(st)+'個以上出た日。</p></section>';
+ h+='<div class="stats"><div class="stat"><b>'+pk.length+'</b><span>ピークの日</span></div><div class="stat"><b>'+Math.round(base*10)+'日</b><span>10日あたりの<br>ピークの日</span></div><div class="stat"><b>'+r1(avg(pk.map(function(x){return x.e.perf})))+'</b><span>ピークの日の<br>パフォーマンス</span></div></div><p class="empty" style="margin:0">練習・試合の日 '+P.length+'日のうち、ピークの日(サインが'+need(st)+'個以上出た日)は '+pk.length+'日。</p></section>';
  // コントロールできること
  var IS=itemStats(st,P),C=IS.filter(function(o){return o.ctl===true}).sort(function(a,b){return(b.n>=2)-(a.n>=2)||b.rate-a.rate||b.n-a.n}),U=IS.filter(function(o){return o.ctl===false}).sort(function(a,b){return b.n-a.n}),N=IS.filter(function(o){return o.ctl===null});
- h+='<section><h2>ピークにつながる行動</h2><p class="lead">「コントロールできる」と分けたことを、書いた日のピーク率が高い順に並べました。全体のピーク率は <b>'+pct(base)+'</b>。これより高い行動が、ピークにつながる候補です。</p>'+
+ h+='<section><h2>ピークにつながる行動</h2><p class="lead">自分でコントロールできることを、<b>それをした日に、ピークの日がどれくらいあったか</b>でくらべます。</p><p class="note">ふだんは、練習・試合の日の <b>'+tenTxt(base)+'</b> がピークの日です。<br>した日に、これより<b>多く</b>ピークの日があった行動は、ピークにつながっている可能性があります(「ふだんより多い」の印)。</p>'+
  (C.length?C.map(function(o){return actRow(o,base,true,st)}).join(""):'<p class="empty">まだありません。毎日の「関係していそうなこと」で「コントロールできる」を選ぶと、ここに出ます。</p>')+
  (DEMO?'':'<p class="empty" style="margin:10px 0 0">効きそうな行動は「☆ 行動ルールにする」で、「私のピーク」に残せます。</p>')+'</section>';
- h+='<section><h2>コントロールできないこと</h2><p class="lead">変えられないことは、起きたときにどうするかを決めておくと、ピークから遠ざかりにくくなります。</p>'+
+ h+='<section><h2>コントロールできないこと</h2><p class="lead">自分では変えられないことです。それがあった日に、ピークの日がどれくらいあったかを見て、起きたときにどうするかを決めておこう。</p>'+
  (U.length?U.map(function(o){return actRow(o,base,false,st)}).join(""):'<p class="empty">まだありません。</p>')+
  (N.length?'<p class="empty" style="margin:10px 0 0">コントロールできるか未選択:'+esc(N.map(function(o){return o.t}).join("、"))+'</p>':'')+'</section>';
  // メンタル・体調とピーク
  function lvBlock(k,l){
   var LV=[["高い(8〜10)",function(v){return v>=8}],["ふつう(5〜7)",function(v){return v>=5&&v<=7}],["低い(1〜4)",function(v){return v<=4}]];
-  var rows=LV.map(function(z){var a=P.filter(function(x){return okS(x.e[k])&&z[1](x.e[k])});return{k:z[0],n:a.length,r:a.length?a.filter(function(x){return isPeak(st,x.e)}).length/a.length:null}});
+  var rows=LV.map(function(z){var a=P.filter(function(x){return okS(x.e[k])&&z[1](x.e[k])});var pk=a.filter(function(x){return isPeak(st,x.e)}).length;return{k:z[0],n:a.length,pk:pk,r:a.length?pk/a.length:null}});
   var ok=rows.filter(function(x){return x.n>=2}),best=ok.length?ok.reduce(function(a,b){return b.r>a.r?b:a}):null;
-  return'<div class="blk"><h3>'+l+'の高さ別のピーク率</h3>'+rows.map(function(v){return'<div class="lv'+(v===best?' best':'')+(v.n<2?' thin':'')+'"><span class="k">'+v.k+'</span><span class="b"><i style="width:'+(v.r==null?0:v.r*100)+'%"></i></span><span class="v">'+pct(v.r)+'<small>'+v.n+'日</small></span></div>'}).join("")+'</div>'
+  return'<div class="blk"><h3>'+l+'が高い日・低い日の、ピークの日</h3>'+rows.map(function(v){return'<div class="lv'+(v===best?' best':'')+(v.n<2?' thin':'')+'"><span class="k">'+v.k+'</span><span class="b"><i style="width:'+(v.r==null?0:v.r*100)+'%"></i></span><span class="v">'+(v.n?v.pk+'/'+v.n+'日':'-')+'</span></div>'}).join("")+'</div>'
  }
- h+='<section><h2>メンタル・体調とピーク</h2><p class="lead">朝や練習前のメンタル・体調が、どのくらいならピークが出やすいか。</p>'+lvBlock("mind","メンタル")+lvBlock("body","体調")+'</section>';
+ h+='<section><h2>メンタル・体調とピーク</h2><p class="lead">メンタル・体調が高い日・ふつうの日・低い日のそれぞれで、ピークの日が何日あったか(例:「5/6日」は6日のうち5日がピーク)。</p>'+lvBlock("mind","メンタル")+lvBlock("body","体調")+'</section>';
  // サインの出やすさ
  h+='<section><h2>よく出るサイン・出にくいサイン</h2><p class="lead">練習・試合の日に、それぞれのサインが出た割合。出にくいサインが、伸ばしどころです。</p>'+
  st.signs.map(function(s){var r=P.filter(function(x){return(x.e.sg||[]).indexOf(s)>=0}).length/P.length;return'<div class="lv"><span class="k" style="font-size:13px">'+esc(s)+'</span><span class="b"><i style="width:'+r*100+'%"></i></span><span class="v">'+pct(r)+'</span></div>'}).join("")+'</section>';
@@ -364,10 +367,10 @@ function summary(){
  var P=list(S).filter(function(x){return!x.e.off&&okS(x.e.perf)}),pk=P.filter(function(x){return isPeak(S,x.e)}),W=weeks(S).slice(0,4);
  var t="【ベストコンディション分析】"+(S.name||"")+"\n私がピークのとき:"+(S.signs.join("・")||"-")+"(サイン"+need(S)+"個以上でピークの日)\n";
  t+="行動ルール:"+(S.rules.join("・")||"まだなし")+"\n";
- t+="練習・試合の日 "+P.length+"日のうち、ピークの日 "+pk.length+"日"+(P.length?"(ピーク率 "+pct(pk.length/P.length)+")":"")+"\n";
+ t+="練習・試合の日 "+P.length+"日のうち、ピークの日 "+pk.length+"日"+(P.length?"(ふだん "+tenTxt(pk.length/P.length)+")":"")+"\n";
  if(W.length)t+="週ごとの平均(メンタル/体調/パフォーマンス/ピークの日):\n"+W.map(function(w){return"・"+md(w.m)+"〜 "+r1(w.mind)+" / "+r1(w.body)+" / "+r1(w.perf)+" / "+w.pk+"日"}).join("\n")+"\n";
  if(P.length>=MIN_N){var base=pk.length/P.length,C=itemStats(S,P).filter(function(o){return o.ctl===true&&o.n>=2&&o.rate-base>=.2&&o.pk>=2});
-  if(C.length)t+="ピークにつながりそうな行動:"+C.map(function(o){return o.t+"(ピーク率 "+pct(o.rate)+")"}).join("、")+"\n"}
+  if(C.length)t+="ピークにつながりそうな行動:"+C.map(function(o){return o.t+"(した日"+o.n+"日のうちピーク"+o.pk+"日)"}).join("、")+"\n"}
  return t.trim()
 }
 function fallbackCopy(s){try{var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);return ok}catch(x){return false}}
