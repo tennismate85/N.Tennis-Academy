@@ -309,10 +309,10 @@ function viewAna(){
  h+='<div class="stats"><div class="stat"><b>'+pk.length+'</b><span>ピークの日</span></div><div class="stat"><b>'+Math.round(base*10)+'日</b><span>10日あたりの<br>ピークの日</span></div><div class="stat"><b>'+r1(avg(pk.map(function(x){return x.e.perf})))+'</b><span>ピークの日の<br>パフォーマンス</span></div></div><p class="empty" style="margin:0">練習・試合の日 '+P.length+'日のうち、ピークの日(サインが'+need(st)+'個以上出た日)は '+pk.length+'日。</p></section>';
  // コントロールできること
  var IS=itemStats(st,P),C=IS.filter(function(o){return o.ctl===true}).sort(function(a,b){return(b.n>=2)-(a.n>=2)||b.rate-a.rate||b.n-a.n}),U=IS.filter(function(o){return o.ctl===false}).sort(function(a,b){return b.n-a.n}),N=IS.filter(function(o){return o.ctl===null});
- h+='<section><h2>ピークにつながる行動</h2><p class="lead">自分でコントロールできることを、<b>それをした日に、ピークの日がどれくらいあったか</b>でくらべます。</p><p class="note">ふだんは、練習・試合の日の <b>'+tenTxt(base)+'</b> がピークの日です。<br>した日に、これより<b>多く</b>ピークの日があった行動は、ピークにつながっている可能性があります(「ふだんより多い」の印)。</p>'+
+ h+='<section><h2>ピークにつながる行動</h2><p class="lead">自分でコントロールできることについて、<b>それをした日にピークの日がどれくらいあったか</b>をくらべます。</p><p class="note">ふだんは、練習・試合の日の<b>'+tenTxt(base)+'</b>がピークの日です。<br>ある行動をした日に、ふだんより<b>多く</b>ピークの日があれば、その行動はピークにつながっている可能性があります(「ふだんより多い」の印)。</p>'+
  (C.length?C.map(function(o){return actRow(o,base,true,st)}).join(""):'<p class="empty">まだありません。毎日の「関係していそうなこと」で「コントロールできる」を選ぶと、ここに出ます。</p>')+
  (DEMO?'':'<p class="empty" style="margin:10px 0 0">効きそうな行動は「☆ 行動ルールにする」で、「私のピーク」に残せます。</p>')+'</section>';
- h+='<section><h2>コントロールできないこと</h2><p class="lead">自分では変えられないことです。それがあった日に、ピークの日がどれくらいあったかを見て、起きたときにどうするかを決めておこう。</p>'+
+ h+='<section><h2>コントロールできないこと</h2><p class="lead">自分では変えられないことです。それがあった日にピークの日がどれくらいあったかを見て、起きたときにどうするかを決めておこう。</p>'+
  (U.length?U.map(function(o){return actRow(o,base,false,st)}).join(""):'<p class="empty">まだありません。</p>')+
  (N.length?'<p class="empty" style="margin:10px 0 0">コントロールできるか未選択:'+esc(N.map(function(o){return o.t}).join("、"))+'</p>':'')+'</section>';
  // メンタル・体調とピーク
