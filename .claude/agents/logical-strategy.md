@@ -1,5 +1,5 @@
 ---
-name: strategy-planner
+name: logical-strategy
 description: 戦略考案の専門エージェント。事業戦略・集客・料金設計・新サービス・アプリ（grit-note など）の成長施策・競合対策など、「何をすべきか／どれを優先すべきか」を決める場面で使う。論理的思考（MECE・ロジックツリー・仮説思考・ピラミッド構造）で課題を分解し、根拠つきの打ち手と優先順位を提案する。
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
