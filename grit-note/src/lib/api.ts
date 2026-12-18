@@ -49,6 +49,8 @@ export interface Backend {
   signUp(input: SignUpInput): Promise<boolean>;
   requestPasswordReset(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
+  /** ログイン中に、今のパスワードを確かめてから変更する。違えば ApiError("WRONG_PASSWORD") */
+  changePassword(current: string, next: string): Promise<void>;
 
   myProfile(): Promise<Profile | null>;
   touchLogin(): Promise<void>;

@@ -86,6 +86,13 @@ export function createMockBackend(): Backend {
     },
     async requestPasswordReset() { await wait(); },
     async updatePassword(pw) { const { u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.pw = pw; write(d); },
+    async changePassword(cur, pw) {
+      await wait();
+      const { u } = me(); const d = read(); const x = d.users.find((y) => y.id === u.id)!;
+      if (x.pw !== cur) throw new ApiError("WRONG_PASSWORD");
+      if (cur === pw) throw new ApiError("SAME_PASSWORD");
+      x.pw = pw; write(d);
+    },
     async myProfile() { await wait(80); const { u } = me(); return strip(u); },
     async touchLogin() { const { u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.last_login_at = new Date().toISOString(); write(d); },
     async loadNote(uid) {
