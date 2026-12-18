@@ -10,6 +10,7 @@ import { readCache, writeCache } from "../lib/cache";
 import {
   type IgnKey, type Note, allDates, blank, curWeek, hasContent, lab, norm, P, progOf, summaryOf, today, weekOf,
 } from "../lib/note";
+import { ApiError } from "../lib/api";
 import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, lim } from "./common";
 
 type Sync = "init" | "cloud" | "saving" | "offline" | "readfail" | "error";
@@ -37,6 +38,7 @@ export function studentScreen(ctx: Ctx): Screen {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let retryLoad: ReturnType<typeof setTimeout> | undefined;
   let delStep = 0;
+  let pwOpen = false, pwBusy = false, pwMsg = "", pwOk = false;   // パスワード変更フォーム
   let disposed = false;
   const TD = () => today();
 
@@ -140,11 +142,33 @@ export function studentScreen(ctx: Ctx): Screen {
       f("goal.date", "⑥ 宣言日", "", "date") + "</section>" +
       '<div class="card"><h2>共有・リセット</h2><p class="lead">いまの内容と今日までの実行状況を、コーチに送る用の文章にまとめます。</p><div class="row2"><button class="small" data-a="copy">まとめをコピー</button><button class="small" data-a="reset">すべて消す</button></div><p class="msg" role="status">' + esc(msg) + "</p></div>" +
       '<div class="card"><h2>アカウント</h2><p class="lead">ログイン中:' + esc(ctx.session!.email) + '</p><div class="row2"><button class="small" data-a="logout">ログアウト</button>' +
+      (pwOpen ? "" : '<button class="small" data-a="pw-open">パスワードを変更</button>') +
       (delStep === 0
         ? '<button class="small" data-a="del-me">退会する</button>'
         : '<button class="small danger" data-a="del-me2">本当に退会する(記録をすべて削除)</button><button class="small" data-a="del-cancel">やめる</button>') +
-      '</div><p class="empty" style="margin:8px 0 0">退会すると、あなたのノートとアカウントは完全に削除され、元に戻せません。</p>' +
+      '</div>' + viewPw() + '<p class="empty" style="margin:8px 0 0">退会すると、あなたのノートとアカウントは完全に削除され、元に戻せません。</p>' +
       '<p class="empty" style="margin:4px 0 0"><a href="./privacy.html">プライバシーポリシー</a> ・ <a href="./terms.html">利用規約</a></p></div>';
+  }
+
+  function viewPw() {
+    const done = pwOk ? '<p class="msg" role="status">パスワードを変更しました。次回から新しいパスワードでログインしてください。</p>' : "";
+    if (!pwOpen) return done;
+    return '<form data-form="pw" novalidate style="margin-top:10px">' +
+      '<label for="pw0">今のパスワード</label><input id="pw0" name="p0" type="password" autocomplete="current-password">' +
+      '<label for="pw1">新しいパスワード(8文字以上)</label><input id="pw1" name="p1" type="password" autocomplete="new-password">' +
+      '<label for="pw2">新しいパスワード(もう一度)</label><input id="pw2" name="p2" type="password" autocomplete="new-password">' +
+      '<div class="row2"><button class="small" type="submit"' + '>変更する</button><button class="small" type="button" data-a="pw-cancel">やめる</button></div>' +
+      '<p class="msg err" role="alert">' + esc(pwMsg) + "</p></form>";
+  }
+
+  function pwErr(e: unknown) {
+    const c = e instanceof ApiError ? e.code : "";
+    if (c === "WRONG_PASSWORD") return "今のパスワードが違います。";
+    if (c === "SAME_PASSWORD") return "今までと違うパスワードを入力してください。";
+    if (c === "WEAK_PASSWORD") return "パスワードが弱すぎます。もっと長く、推測されにくいものにしてください。";
+    if (c === "RATE_LIMIT") return "試行回数が多すぎます。しばらく待ってから、もう一度お試しください。";
+    if (e instanceof Error && e.message === "TIMEOUT") return "通信に時間がかかっています。通信を確認して、もう一度お試しください。";
+    return "変更できませんでした。通信を確認して、もう一度お試しください。";
   }
 
   function viewRoad() {
@@ -289,6 +313,8 @@ export function studentScreen(ctx: Ctx): Screen {
       else if (a === "reset") { b.dataset.a = "reset2"; b.textContent = "本当に全部消す"; b.classList.add("danger"); }
       else if (a === "reset2") { S = blank(); save(); wk = null; open = {}; msg = "すべて消しました。"; ctx.render(); }
       else if (a === "logout") { ctx.logout(); }
+      else if (a === "pw-open") { pwOpen = true; pwOk = false; pwMsg = ""; ctx.render(); const i = document.getElementById("pw0"); if (i) i.focus(); }
+      else if (a === "pw-cancel") { pwOpen = false; pwMsg = ""; ctx.render(); }
       else if (a === "del-me") { delStep = 1; ctx.render(); }
       else if (a === "del-cancel") { delStep = 0; ctx.render(); }
       else if (a === "del-me2") {
@@ -297,6 +323,29 @@ export function studentScreen(ctx: Ctx): Screen {
       }
       else return;
       return true;
+    },
+    async submit(f) {
+      if (f.dataset.form !== "pw" || pwBusy) return;
+      const v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement | null)?.value || "";
+      const out = f.querySelector<HTMLElement>(".msg");
+      const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+      // 入力を消さないよう、エラーのときは画面を作り直さず、メッセージだけ書き換える
+      const say = (m: string) => { pwMsg = m; if (out) out.textContent = m; };
+      const p0 = v("p0"), p1 = v("p1"), p2 = v("p2");
+      if (!p0) return say("今のパスワードを入力してください。");
+      if (p1.length < 8) return say("新しいパスワードは8文字以上にしてください。");
+      if (p1 !== p2) return say("新しいパスワードが2回とも同じになるよう入力してください。");
+      if (p0 === p1) return say("今までと違うパスワードを入力してください。");
+      pwBusy = true; say("");
+      if (btn) { btn.disabled = true; btn.textContent = "変更中…"; }
+      try {
+        await lim(api.changePassword(p0, p1), 15000);
+        pwBusy = false; pwOpen = false; pwOk = true; pwMsg = "";
+        if (!disposed) ctx.render();
+      } catch (e) {
+        pwBusy = false; say(pwErr(e));
+        if (btn) { btn.disabled = false; btn.textContent = "変更する"; }
+      }
     },
     toggle(d) {
       if (d.dataset.k) open[d.dataset.k] = d.open;

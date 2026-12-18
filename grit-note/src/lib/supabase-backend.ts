@@ -101,6 +101,19 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       }
     },
 
+    async changePassword(current, next) {
+      const { data } = await sb.auth.getSession();
+      const email = data.session?.user.email;
+      if (!email) throw new ApiError("NO_SESSION");
+      // 今のパスワードを確かめる(同じ人の再ログインなので、画面は作り直されない)
+      const r = await sb.auth.signInWithPassword({ email, password: current });
+      if (r.error) {
+        if (r.error.status === 429) throw new ApiError("RATE_LIMIT");
+        throw new ApiError("WRONG_PASSWORD");
+      }
+      await api.updatePassword(next);
+    },
+
     async myProfile() {
       const id = await uid();
       const { data, error } = await sb.from("profiles").select(PROFILE_COLS).eq("id", id).maybeSingle();
