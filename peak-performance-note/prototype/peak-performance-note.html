@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>ベストコンディション分析</title>
+<title>ピークパフォーマンスノート</title>
 <meta name="description" content="自分のピークパフォーマンスの状態を定義し、毎日のメンタル・体調・パフォーマンスの点数と、関係していそうなことを記録して、ピークにつながる行動を見つけるノート。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,7 +125,7 @@ details>summary::after{content:"\25BE";margin-left:auto;padding-left:10px;color:
 </head>
 <body>
 <main>
-<header><h1>ベストコンディション分析</h1><p class="tag">Define your peak. Find what gets you there.</p><span class="chip" id="chip" hidden></span></header>
+<header><h1>ピークパフォーマンスノート</h1><p class="tag">Define your peak. Find what gets you there.</p><span class="chip" id="chip" hidden></span></header>
 <div id="view"></div>
 </main>
 <nav class="nav" id="nav">
@@ -138,7 +138,7 @@ details>summary::after{content:"\25BE";margin-left:auto;padding-left:10px;color:
 <script>
 (function(){
 "use strict";
-var KEY="best-condition-v4",DOW="日月火水木金土",MIN_N=7,ITEM_MAX=3;
+var KEY="peak-performance-note-v1",DOW="日月火水木金土",MIN_N=7,ITEM_MAX=3;
 var S,tab="rec",day=null,msg="",DEMO=false,DEMO_S=null,editDef=false;
 var $=function(i){return document.getElementById(i)};
 function pad(n){return String(n).padStart(2,"0")}
@@ -365,7 +365,7 @@ function demo(){
 /* ---------- 共通 ---------- */
 function summary(){
  var P=list(S).filter(function(x){return!x.e.off&&okS(x.e.perf)}),pk=P.filter(function(x){return isPeak(S,x.e)}),W=weeks(S).slice(0,4);
- var t="【ベストコンディション分析】"+(S.name||"")+"\n私がピークのとき:"+(S.signs.join("・")||"-")+"(サイン"+need(S)+"個以上でピークの日)\n";
+ var t="【ピークパフォーマンスノート】"+(S.name||"")+"\n私がピークのとき:"+(S.signs.join("・")||"-")+"(サイン"+need(S)+"個以上でピークの日)\n";
  t+="行動ルール:"+(S.rules.join("・")||"まだなし")+"\n";
  t+="練習・試合の日 "+P.length+"日のうち、ピークの日 "+pk.length+"日"+(P.length?"(ふだん "+tenTxt(pk.length/P.length)+")":"")+"\n";
  if(W.length)t+="週ごとの平均(メンタル/体調/パフォーマンス/ピークの日):\n"+W.map(function(w){return"・"+md(w.m)+"〜 "+r1(w.mind)+" / "+r1(w.body)+" / "+r1(w.perf)+" / "+w.pk+"日"}).join("\n")+"\n";
