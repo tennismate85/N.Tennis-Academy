@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRITノート 販路の90日計画(図解)</title>
+<style>
+:root{
+  --bg:#f4f6f3;--card:#fff;--ink:#16242b;--muted:#5a6b70;--line:#d8e0dc;
+  --accent:#1f5d50;--accent-soft:#e2efe9;
+  --logic:#2f6fb0;--logic-soft:#e3eef9;
+  --lateral:#c07a12;--lateral-soft:#fbf0dc;
+  --critical:#b3423a;--critical-soft:#f8e4e2;
+  --ok:#2e7d4f;--cond:#b7860b;--ng:#9aa5a8;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1a1e;--card:#172429;--ink:#e5eeea;--muted:#9fb2b3;--line:#2b3d43;
+  --accent:#8fd1bd;--accent-soft:#1d3a35;
+  --logic:#7fb2e8;--logic-soft:#1b2e42;
+  --lateral:#e8b25c;--lateral-soft:#3a2e18;
+  --critical:#ec8a80;--critical-soft:#3d2220;
+  --ok:#7fd3a0;--cond:#e6c35c;--ng:#6c7a7d;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;line-height:1.7;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+h2{font-size:19px;margin:40px 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--accent);color:var(--bg);border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:720px){.grid3,.grid2{grid-template-columns:1fr}}
+.k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em}
+.big{font-size:22px;font-weight:700;margin:2px 0}
+.note{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-size:13px}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.t-cond{background:color-mix(in srgb,var(--cond) 20%,transparent);color:var(--cond)}
+.t-ng{background:color-mix(in srgb,var(--ng) 22%,transparent);color:var(--ng)}
+.t-logic{background:var(--logic-soft);color:var(--logic)}
+.t-lat{background:var(--lateral-soft);color:var(--lateral)}
+svg text{font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* timeline */
+.tl{display:grid;grid-template-columns:150px repeat(13,1fr);gap:3px;font-size:12px;align-items:center}
+.tl .h{color:var(--muted);text-align:center;font-size:11px}
+.tl .lab{font-weight:600;font-size:12.5px;padding-right:6px}
+.bar{height:22px;border-radius:5px;color:#fff;font-size:11px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}
+.b-prep{background:#6b7f86}.b-out{background:var(--logic)}.b-exp{background:var(--lateral)}.b-run{background:var(--accent)}.b-club{background:#7a5fb0}
+@media (prefers-color-scheme:dark){.bar{color:#0f1a1e}}
+.ms{font-size:11.5px;color:var(--muted);margin-top:10px}
+.wrap{overflow-x:auto}
+.wrap>.tl{min-width:760px}
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:6px;align-items:center}
+.fs{display:flex;align-items:center;justify-content:space-between;color:#fff;border-radius:6px;padding:8px 14px;font-weight:600}
+@media (prefers-color-scheme:dark){.fs{color:#0f1a1e}}
+.fs span.v{font-size:20px}
+.rate{font-size:12px;color:var(--muted)}
+ul.clean{margin:6px 0 0;padding-left:20px}
+ul.clean li{margin:3px 0}
+.gate{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.gate .card{flex:1;min-width:200px;border-left:5px solid var(--critical)}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+.pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;margin:2px 4px 2px 0}
+.prio td:first-child{font-weight:700;color:var(--accent);text-align:center;width:36px}
+.hl{background:color-mix(in srgb,var(--critical) 8%,transparent)}
+</style>
+</head>
+<body>
+<main>
+<h1>GRITノートを「個人で」広める 90日計画</h1>
+<div class="sub">2026-12-21 〜 2027-03-21(13週間)/ N.Tennis Academy は対象外 / 数字はすべて仮定で、実際に測って置き換えます</div>
+
+<!-- 1 -->
+<h2><span class="n">1</span>ひとことで言うと</h2>
+<div class="grid3">
+  <div class="card"><div class="k">誰に</div><div class="big">大人(18歳以上)</div><div class="note">本命:試合に出る大人のプレーヤー<br>並行:大人のクラブ・社会人チーム・大学サークル<br>学校・未成年は90日後以降</div></div>
+  <div class="card"><div class="k">何を約束するか</div><div class="big">4週間の習慣づくり</div><div class="note">現役テニスコーチが、試合で力を出すための習慣を毎日の記録を見ながら一緒に作る。<br><b>「勝てる」「メンタルが強くなる」は約束しない</b></div></div>
+  <div class="card"><div class="k">ゴール</div><div class="big">90日:完走5人</div><div class="note">または大人クラブとの契約1件<br>6か月:有料完走 累計<b>20人</b>(上振れ25人)</div></div>
+</div>
+
+<!-- 2 -->
+<h2><span class="n">2</span>3つのストラテジーで、こう決めた</h2>
+<div class="card">
+<svg viewBox="0 0 900 250" width="100%" role="img" aria-label="ロジカルとラテラルの案をクリティカルが検証し、ディレクターが統合した流れ">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g style="color:var(--muted)" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ar)">
+    <path d="M250,60 L370,110"/><path d="M250,190 L370,140"/><path d="M560,125 L650,125"/>
+  </g>
+  <rect x="20" y="20" width="230" height="80" rx="10" fill="var(--logic-soft)" stroke="var(--logic)"/>
+  <text x="135" y="48" text-anchor="middle" font-weight="700" fill="var(--logic)" font-size="16">ロジカル</text>
+  <text x="135" y="70" text-anchor="middle" fill="var(--ink)" font-size="12.5">数字と構造で「王道の筋」</text>
+  <text x="135" y="88" text-anchor="middle" fill="var(--muted)" font-size="11.5">本命=団体、6か月で完走32人</text>
+  <rect x="20" y="150" width="230" height="80" rx="10" fill="var(--lateral-soft)" stroke="var(--lateral)"/>
+  <text x="135" y="178" text-anchor="middle" font-weight="700" fill="var(--lateral)" font-size="16">ラテラル</text>
+  <text x="135" y="200" text-anchor="middle" fill="var(--ink)" font-size="12.5">当たり前を疑う「意外な一手」</text>
+  <text x="135" y="218" text-anchor="middle" fill="var(--muted)" font-size="11.5">公開実況・無料PDF・運営者体験 など20案</text>
+  <rect x="375" y="70" width="185" height="110" rx="10" fill="var(--critical-soft)" stroke="var(--critical)"/>
+  <text x="467" y="98" text-anchor="middle" font-weight="700" fill="var(--critical)" font-size="16">クリティカル</text>
+  <text x="467" y="120" text-anchor="middle" fill="var(--ink)" font-size="12">穴を3つ指摘</text>
+  <text x="467" y="140" text-anchor="middle" fill="var(--muted)" font-size="11">① 伴走の時間が足りない</text>
+  <text x="467" y="156" text-anchor="middle" fill="var(--muted)" font-size="11">② 未成年・学校は準備不足</text>
+  <text x="467" y="172" text-anchor="middle" fill="var(--muted)" font-size="11">③ アカデミーとの関係が未確認</text>
+  <rect x="655" y="70" width="225" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+  <text x="767" y="98" text-anchor="middle" font-weight="700" fill="var(--accent)" font-size="16">ディレクターの結論</text>
+  <text x="767" y="122" text-anchor="middle" fill="var(--ink)" font-size="12">本命を「大人の個人」に入れ替え</text>
+  <text x="767" y="142" text-anchor="middle" fill="var(--ink)" font-size="12">同時に見るのは8人まで</text>
+  <text x="767" y="162" text-anchor="middle" fill="var(--ink)" font-size="12">目標を32人 → 20人に修正</text>
+</svg>
+</div>
+
+<!-- 3 -->
+<h2><span class="n">3</span>やること・やらないこと</h2>
+<div class="grid2">
+<table>
+<tr><th colspan="3">やる(7つの施策)</th></tr>
+<tr><td>1</td><td><b>土台づくり</b>(契約確認・規約・決済・バックアップ)</td><td><span class="tag t-logic">ロジカル</span></td></tr>
+<tr><td>2</td><td><b>知人の大人に直接声をかける</b> → 無料相談 → 4週間の組 <span class="pill">本命</span></td><td><span class="tag t-logic">ロジカル</span></td></tr>
+<tr><td>3</td><td><b>大人クラブ向けプラン</b>(講話+週1の全体コメント)</td><td><span class="tag t-logic">ロジカル</span></td></tr>
+<tr><td>4</td><td><b>ストアカで単発の体験会</b></td><td><span class="tag t-logic">ロジカル</span></td></tr>
+<tr><td>5</td><td><b>完走後の2サイクル目・紹介・感想</b></td><td><span class="tag t-logic">ロジカル</span></td></tr>
+<tr><td>6</td><td><b>自分のGRITを2週間公開+無料PDF</b> <span class="pill">実験</span></td><td><span class="tag t-lat">ラテラル</span></td></tr>
+<tr><td>7</td><td><b>クラブ運営者に自分のGRITを体験してもらう</b> <span class="pill">実験</span></td><td><span class="tag t-lat">ラテラル</span></td></tr>
+</table>
+<table>
+<tr><th>やらない(今は)</th><th>理由</th></tr>
+<tr><td>学校・部活・未成年の団体</td><td>規約と運用が未整備。90日後に</td></tr>
+<tr><td>他コーチへのライセンス</td><td>アプリが他人の記録まで見える作り</td></tr>
+<tr><td>受験生向け</td><td>時期が合わない/合格をうたうと誤解される</td></tr>
+<tr><td>企業研修・行政</td><td>実績ゼロでは選ばれにくい</td></tr>
+<tr><td>Kindle・紙の本</td><td>制作40時間で90日では売れない</td></tr>
+<tr><td>ペア制・大会ボード・延長保証</td><td>判定できない/時間が際限なく増える</td></tr>
+<tr><td>広告</td><td>実績ゼロでは効果が読めない</td></tr>
+</table>
+</div>
+
+<!-- 4 -->
+<h2><span class="n">4</span>13週間のスケジュール</h2>
+<div class="card wrap">
+<div class="tl">
+  <div></div>
+  <div class="h">0-1<br>12/21</div><div class="h">2<br>12/28</div><div class="h">3<br>1/4</div><div class="h">4<br>1/11</div><div class="h">5<br>1/18</div><div class="h">6<br>1/25</div><div class="h">7<br>2/1</div><div class="h">8<br>2/8</div><div class="h">9<br>2/15</div><div class="h">10<br>2/22</div><div class="h">11<br>3/1</div><div class="h">12<br>3/8</div><div class="h">13<br>3/15</div>
+
+  <div class="lab">準備・確認</div>
+  <div class="bar b-prep" style="grid-column:2/4">契約確認・見積もり</div><div style="grid-column:4/5"></div>
+  <div class="bar b-prep" style="grid-column:6/8">規約修正→公開</div><div style="grid-column:8/15"></div>
+
+  <div class="lab">直接の声かけ・相談</div>
+  <div style="grid-column:2/4"></div><div class="bar b-out" style="grid-column:4/10">週10人に声かけ → 無料相談</div><div style="grid-column:10/15"></div>
+
+  <div class="lab">公開2週間+PDF</div>
+  <div style="grid-column:2/4"></div><div class="bar b-exp" style="grid-column:4/6">実験E1</div><div style="grid-column:6/15"></div>
+
+  <div class="lab">運営者の自分GRIT</div>
+  <div style="grid-column:2/5"></div><div class="bar b-exp" style="grid-column:5/10">実験E2(PDF・4週間)</div><div style="grid-column:10/15"></div>
+
+  <div class="lab">ストアカ体験会</div>
+  <div style="grid-column:2/7"></div><div class="bar b-out" style="grid-column:7/10">出品・開催</div><div style="grid-column:10/15"></div>
+
+  <div class="lab">伴走 1組目</div>
+  <div style="grid-column:2/8"></div><div class="bar b-run" style="grid-column:8/12">2/2〜 3〜4人</div><div style="grid-column:12/15"></div>
+
+  <div class="lab">伴走 2組目</div>
+  <div style="grid-column:2/10"></div><div class="bar b-run" style="grid-column:10/14">2/16〜 3〜4人</div><div style="grid-column:14/15"></div>
+
+  <div class="lab">大人クラブ</div>
+  <div style="grid-column:2/9"></div><div class="bar b-club" style="grid-column:9/12">提案書→提案→契約</div><div class="bar b-club" style="grid-column:12/15">準備→開始</div>
+</div>
+<div class="legend"><span><i class="b-prep"></i>準備</span><span><i class="b-out"></i>集客(王道)</span><span><i class="b-exp"></i>実験(意外な一手)</span><span><i class="b-run"></i>伴走</span><span><i class="b-club"></i>クラブ</span></div>
+<div class="ms">◆ 関門:第0〜1週に「アカデミーとの契約・権利の確認」、第6週に「確認済みの規約を公開」。済むまで有料は始めない。　◆ 合計 約98時間(週平均7.5時間)</div>
+</div>
+
+<!-- 5 -->
+<h2><span class="n">5</span>お客さんが増える流れ(個人・90日)</h2>
+<div class="grid2">
+<div class="card">
+<div class="funnel">
+  <div class="fs" style="width:100%;background:var(--logic)"><span>声をかける</span><span class="v">30人</span></div>
+  <div class="rate">↓ 約30〜40%(知人なので高め)</div>
+  <div class="fs" style="width:78%;background:#3f7fa8"><span>無料相談</span><span class="v">12件</span></div>
+  <div class="rate">↓ 約60%(先行価格 8,000円)</div>
+  <div class="fs" style="width:58%;background:#3a8a80"><span>有料で開始</span><span class="v">7人</span></div>
+  <div class="rate">↓ 約75%</div>
+  <div class="fs" style="width:42%;background:var(--accent)"><span>完走</span><span class="v">5人</span></div>
+</div>
+<div class="note" style="margin-top:10px">相談にはPDFとストアカ経由の3件を含みます。SNSだけで来た人は、有料になる率が20%以下と見て別に数えます。</div>
+</div>
+<div class="card">
+<div class="k">「完走」の定義(3つすべて)</div>
+<ul class="clean">
+<li>行動チェックの実行率 70%以上</li>
+<li>週1回の振り返りに 3回以上参加</li>
+<li>最終日の振り返りを書いた</li>
+</ul>
+<div class="k" style="margin-top:14px">毎週見る数字は3つだけ</div>
+<ul class="clean">
+<li>📞 無料相談の件数(どこから来たか)</li>
+<li>👥 伴走中の人数(上限 <b>8人</b>)</li>
+<li>⏱ 自分の作業時間(<b>8時間</b>を超えたら警告)</li>
+</ul>
+<div class="k" style="margin-top:14px">大人クラブ(90日)</div>
+<div class="note">運営者に聞き取り 5人 → 体験 3人 → 提案 2団体 → <b>契約 1団体</b>(先行3万円・10人まで)</div>
+</div>
+</div>
+
+<h3 style="font-size:15px;margin:18px 0 8px">6か月の見通し(完走の累計)</h3>
+<div class="card">
+<svg viewBox="0 0 900 150" width="100%" role="img" aria-label="6か月の完走人数の見通し。悲観3人、中立16人、目標20人">
+  <g font-size="13">
+    <text x="0" y="35" fill="var(--ink)">悲観</text>
+    <rect x="70" y="20" width="96" height="24" rx="4" fill="var(--ng)"/><text x="174" y="37" fill="var(--ink)" font-weight="700">約3人</text>
+    <text x="0" y="80" fill="var(--ink)">中立</text>
+    <rect x="70" y="65" width="512" height="24" rx="4" fill="#3f7fa8"/><text x="590" y="82" fill="var(--ink)" font-weight="700">約16人</text>
+    <text x="0" y="125" fill="var(--ink)">目標</text>
+    <rect x="70" y="110" width="640" height="24" rx="4" fill="var(--accent)"/><text x="718" y="127" fill="var(--ink)" font-weight="700">20人(上振れ25人)</text>
+  </g>
+</svg>
+<div class="note">20人に届くかは「声かけ → 相談」の率が見込みどおり出るかで決まります。</div>
+</div>
+
+<!-- 6 -->
+<h2><span class="n">6</span>小さく試す実験と、やめる基準</h2>
+<table>
+<tr><th>実験</th><th>期間・費用</th><th style="color:var(--ok)">続ける</th><th style="color:var(--critical)">やめる・変える</th></tr>
+<tr><td><b>E1 公開2週間+無料PDF</b><br><span class="note">自分の新年の目標を週3回投稿</span></td><td>1/4〜1/17<br>0円・約5時間</td><td>PDF 30件以上<br>かつ相談2件以上</td><td>相談0件なら発信をやめ、声かけに時間を回す</td></tr>
+<tr><td><b>E2 運営者の自分GRIT</b><br><span class="note">クラブ運営者3人がPDFで4週間</span></td><td>1/14〜2/15<br>0円・約4時間</td><td>1人以上が「導入を検討」と時期まで答える</td><td>全員「今は不要」ならクラブは6か月目まで止める</td></tr>
+<tr><td><b>予備 店頭の相談カード</b><br><span class="note">相談が第9週で8件未満なら</span></td><td>2週間<br>2,000〜5,000円</td><td>相談2件以上</td><td>持ち帰り10枚未満なら終了</td></tr>
+</table>
+
+<!-- 7 -->
+<h2><span class="n">7</span>お金の使い方(90日で最大6万円)</h2>
+<div class="grid2">
+<div class="card">
+<div class="k">0円でできること</div>
+<ul class="clean">
+<li>直接の声かけ・無料相談・公開2週間・PDF</li>
+<li>ストアカ出品(手数料は売上から)</li>
+<li>メール送信の無料枠・バックアップ</li>
+<li>よろず支援拠点(無料の経営相談)</li>
+</ul>
+</div>
+<div class="card">
+<div class="k">お金をかけるなら、この順</div>
+<table style="border:none">
+<tr><td>①</td><td>規約などの専門家確認</td><td><b>3〜10万円</b></td></tr>
+<tr><td>②</td><td>決済リンク</td><td>手数料3〜4%</td></tr>
+<tr><td>③</td><td>店頭カード印刷</td><td>数千円</td></tr>
+<tr><td>✕</td><td>広告</td><td>使わない</td></tr>
+</table>
+<div class="note">①が予算を超えたら、範囲を「大人の個人契約」に絞って安くするか、持ち出しを決める。</div>
+</div>
+</div>
+
+<!-- 8 -->
+<h2><span class="n">8</span>失敗しそうなパターンと、早めに気づくサイン</h2>
+<table>
+<tr><th>失敗のパターン</th><th>予防策</th><th>このサインが出たら注意</th></tr>
+<tr><td>⏱ 時間が足りず伴走の質が落ちる</td><td>同時8人まで・開始日は月2回</td><td>作業が2週続けて8時間超/返信が48時間超</td></tr>
+<tr><td>🏢 クラブが1件も決まらない</td><td>体験で先に買う気を確かめる</td><td>声かけ20件で面談3件未満</td></tr>
+<tr><td>📭 相談が集まらない</td><td>SNSを待たず直接声をかける</td><td>6週間で相談5件未満</td></tr>
+<tr><td>🔒 個人情報・表現のトラブル</td><td>専門家確認・90日は大人だけ</td><td>同意の撤回・苦情・停止の警告メール</td></tr>
+<tr class="hl"><td>⚠ アカデミーとの摩擦</td><td>書面で確認・会員には営業しない</td><td>申込者にアカデミー会員がいる</td></tr>
+</table>
+
+<!-- 9 -->
+<h2><span class="n">9</span>最初に教えてほしいこと</h2>
+<div class="gate">
+  <div class="card"><div class="k">関門 A</div><b>アカデミーとの関係</b><div class="note">経営者/雇用/業務委託?副業規定・競業避止は?</div></div>
+  <div class="arrow">→</div>
+  <div class="card"><div class="k">関門 B</div><b>GRITノートの権利</b><div class="note">アプリとメソッドは個人のもの?屋号 Tennis Mate は使える?</div></div>
+  <div class="arrow">→</div>
+  <div class="card"><div class="k">関門 C</div><b>時間と予算</b><div class="note">週何時間?専門家確認に3〜10万円を出せる?</div></div>
+</div>
+<p class="note">この3つが決まらないと、公開の活動も有料の受付も始められません。あわせて「アカデミー外で声をかけられる大人の人数」と「メンタルトレーニングの資格・実績の有無」も教えてください。</p>
+
+<p class="note" style="margin-top:30px">元の計画書:marketing/reports/plan-2026-12-19.md / 3人の提案書:strategy-logical・strategy-lateral・strategy-critical(2026-12-19)</p>
+</main>
+</body>
+</html>
