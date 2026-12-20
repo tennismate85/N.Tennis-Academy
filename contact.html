@@ -7,55 +7,7 @@
 <meta name="description" content="Tennis Mate（名古屋の出張テニスレッスン・メンタルトレーニング）へのお問い合わせページ。フォームに入力すると、メールでお問い合わせいただけます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f7f4ee;--surface:#efeae0;--text:#1c1a17;--muted:#6b655a;--gold:#85652a;--line:#d9d1bf;--hero:#14120f;--hero-text:#f3ecdc;--on-gold:#fff;--err:#a3321f;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13110e;--surface:#1b1814;--text:#eee7d6;--muted:#a49c88;--gold:#c9a45c;--line:#322d24;--hero:#0b0a08;--on-gold:#13110e;--err:#e0826f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#13110e;--surface:#1b1814;--text:#eee7d6;--muted:#a49c88;--gold:#c9a45c;--line:#322d24;--hero:#0b0a08;--on-gold:#13110e;--err:#e0826f;color-scheme:dark}
-*,*::before,*::after{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.95;font-weight:300;letter-spacing:.04em}
-a{color:inherit}
-header{background:var(--hero);color:var(--hero-text);padding:calc(env(safe-area-inset-top,0px) + 18px) 24px 18px;border-bottom:1px solid var(--gold)}
-header .in{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.logo{font-family:"Cormorant Garamond",serif;font-size:1.3rem;letter-spacing:.2em;text-decoration:none}
-.tagline{font-family:"Cormorant Garamond",serif;font-size:.68rem;letter-spacing:.28em;color:var(--gold);display:block;margin-top:2px}
-header nav a{font-size:.85rem;opacity:.85;text-decoration:none}
-main{max-width:760px;margin:0 auto;padding:72px 24px 96px}
-.eyebrow{font-family:"Cormorant Garamond",serif;color:var(--gold);letter-spacing:.35em;font-size:.85rem;text-transform:uppercase;text-align:center}
-h1{font-weight:400;font-size:clamp(1.4rem,4vw,2rem);text-align:center;margin:10px 0 14px;letter-spacing:.14em}
-h1::after{content:"";display:block;width:44px;height:1px;background:var(--gold);margin:20px auto 0}
-.lead{color:var(--muted);font-size:.95rem;margin:30px 0 40px}
-form{display:grid;gap:26px}
-label{display:block;font-weight:600;font-size:.95rem;margin-bottom:8px}
-.req,.opt{font-size:.72rem;font-weight:400;letter-spacing:.1em;padding:1px 8px;margin-left:8px;vertical-align:2px}
-.req{background:var(--gold);color:var(--on-gold)}
-.opt{border:1px solid var(--line);color:var(--muted)}
-input,select,textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:12px 14px;min-height:48px}
-textarea{min-height:180px;resize:vertical;line-height:1.8}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
-.hint{color:var(--muted);font-size:.8rem;margin:6px 0 0}
-.err{color:var(--err);font-size:.85rem;margin:6px 0 0;display:none}
-.bad .err{display:block}
-.bad input,.bad select,.bad textarea{border-color:var(--err)}
-.agree{display:flex;gap:10px;align-items:flex-start;font-weight:300;font-size:.9rem;margin:0}
-.agree input{width:22px;height:22px;min-height:0;margin:5px 0 0;flex:none;accent-color:var(--gold)}
-.btn{display:inline-block;font:inherit;padding:15px 38px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);font-size:.95rem;letter-spacing:.2em;cursor:pointer;min-height:48px;text-decoration:none}
-.btn:hover{background:transparent;color:var(--gold)}
-.btn.ghost{background:transparent;color:var(--gold)}
-.btn.ghost:hover{background:var(--gold);color:var(--on-gold)}
-.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.center{text-align:center}
-.box{border:1px solid var(--line);background:var(--surface);padding:24px 26px;font-size:.9rem}
-.box h2{font-size:1rem;font-weight:600;margin:0 0 8px;letter-spacing:.08em}
-.box p{margin:0 0 .8em}
-#done{display:none;margin-top:40px}
-#done.show{display:block}
-#done pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.85rem;background:var(--bg);border:1px solid var(--line);padding:16px;margin:12px 0;max-height:320px;overflow:auto}
-.addr{font-size:1.05rem;letter-spacing:.06em;word-break:break-all}
-.other{margin-top:56px}
-footer{background:var(--hero);color:#9d957f;text-align:center;font-size:.75rem;padding:30px 24px calc(env(safe-area-inset-bottom,0px) + 30px)}
-footer a{margin:0 10px;text-underline-offset:4px}
-</style>
+<link rel="stylesheet" href="css/sub.css">
 </head>
 <body>
 <header><div class="in"><a class="logo" href="./">TENNIS MATE<span class="tagline">Wish less. Act more.</span></a><nav><a href="./">トップへ戻る</a></nav></div></header>
@@ -81,7 +33,7 @@ footer a{margin:0 10px;text-underline-offset:4px}
 </select><p class="err">お問い合わせの種類を選んでください。</p></div>
 <div><label for="when">ご希望の日時・場所<span class="opt">任意</span></label><input id="when" name="when" placeholder="例：土曜の午前、名古屋市内のコート"></div>
 <div id="w-msg"><label for="msg">お問い合わせ内容<span class="req">必須</span></label><textarea id="msg" name="msg" required placeholder="ご質問やご希望、人数・年齢・テニス歴などをご記入ください。"></textarea><p class="err">お問い合わせ内容を入力してください。</p></div>
-<div id="w-agree"><label class="agree"><input id="agree" type="checkbox" required><span><a href="https://www.tennismate.website/%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します</span></label><p class="err">プライバシーポリシーへの同意が必要です。</p></div>
+<div id="w-agree"><label class="agree"><input id="agree" type="checkbox" required><span><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します</span></label><p class="err">プライバシーポリシーへの同意が必要です。</p></div>
 <div class="center"><button class="btn" type="submit">メールを作成する</button></div>
 </form>
 
@@ -103,7 +55,7 @@ footer a{margin:0 10px;text-underline-offset:4px}
 
 <footer>
 <div>© Tennis Mate 木村元翔　名古屋の出張テニスレッスン</div>
-<div style="margin-top:12px"><a href="./">トップページ</a><a href="https://www.tennismate.website/%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC/" target="_blank" rel="noopener">プライバシーポリシー</a></div>
+<div style="margin-top:12px"><a href="./">トップページ</a><a href="about.html">概要</a><a href="privacy.html">プライバシーポリシー</a></div>
 </footer>
 
 <script>
