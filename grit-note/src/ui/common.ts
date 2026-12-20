@@ -85,7 +85,7 @@ export const ADMIN_LINE = "管理画面:閲覧専用です。受講者の記録�
 export function histHtml(hist: Hist[] | undefined, open: Record<string, boolean>, title = "これまでの記録") {
   if (!hist || !hist.length) return "";
   let h = '<section class="hist"><h2>' + esc(title) + '</h2><p class="lead">終わった4週間ごとの実行率です。新しい順に並んでいます。</p>' +
-    '<div class="row2" style="margin:0 0 10px"><button class="btn" data-a="report">レポートを見る・PDFで保存</button></div>';
+    '<div class="row2" style="margin:0 0 10px"><button class="btn" data-a="report">振り返りレポートを見る</button></div>';
   for (let i = hist.length - 1; i >= 0; i--) {
     const x = hist[i], r = rate(x.d, x.n), k = "hist-" + x.start;
     h += '<details class="day" data-k="' + k + '"' + (open[k] ? " open" : "") + "><summary><span>第" + (i + 1) + "期 " + lab(x.start) + "〜" + lab(x.end) + '</span><span class="empty">' + r + "%(" + x.d + "/" + x.n + ")</span></summary>" +

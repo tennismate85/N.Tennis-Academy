@@ -113,3 +113,22 @@ describe("前の4週間の行動を引き継ぐ", () => {
     expect(N.futureDays(st, td)).toBe(0);
   });
 });
+
+describe("振り返りレポート用の、行動ごとの実行率", () => {
+  it("行動の名前ごとにまとめ、記録に残す", () => {
+    const td = "2026-12-29";
+    const st = N.blank(td);
+    st.act.start = "2026-12-01";
+    st.act.days["2026-12-01"] = [T("走る", true), T("サーブ", false)];
+    st.act.days["2026-12-02"] = [T("走る", false), T(" サーブ ", true)];
+    st.act.days["2026-12-08"] = [T("縄跳び", true)];
+    expect(N.actsOf(st, ["2026-12-01", "2026-12-02"])).toEqual([{ t: "走る", n: 2, d: 1 }, { t: "サーブ", n: 2, d: 1 }]);
+    N.startNext(st, td);
+    const w = st.act.hist![0].weeks;
+    expect(w[0].acts).toEqual([{ t: "走る", n: 2, d: 1 }, { t: "サーブ", n: 2, d: 1 }]);
+    expect(w[1].acts).toEqual([{ t: "縄跳び", n: 1, d: 1 }]);
+    expect(w[2].acts).toEqual([]);
+    // 保存して読み込み直しても残る
+    expect(N.norm(JSON.parse(JSON.stringify(st)), td).act.hist![0].weeks[0].acts).toEqual(w[0].acts);
+  });
+});

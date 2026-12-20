@@ -5,9 +5,11 @@
 
 export interface Task { w: string; t: string; a: string; d: boolean }
 /** 終わった4週間の記録(「次の4週間を始める」で残す)。n は行動の数、d は完了した数 */
+/** 行動ごとの実行率(行動の名前ごとに、入っていた数 n と完了した数 d) */
+export interface ActStat { t: string; n: number; d: number }
 export interface Hist {
   start: string; end: string; month: string;
-  weeks: { t: string; g: string; n: number; d: number }[];
+  weeks: { t: string; g: string; n: number; d: number; acts?: ActStat[] }[];
   n: number; d: number;
 }
 export interface Note {
@@ -95,7 +97,11 @@ export function norm(o: unknown, td: string = today()): Note {
     const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? Math.floor(v) : 0);
     const H = act.hist.filter((h: unknown) => isObj(h) && okd(h.start) && okd(h.end)).map((h: Record<string, any>): Hist => ({
       start: h.start, end: h.end, month: str(h.month), n: num(h.n), d: Math.min(num(h.d), num(h.n)),
-      weeks: (Array.isArray(h.weeks) ? h.weeks : []).filter(isObj).slice(0, 4).map((w: Record<string, any>) => ({ t: str(w.t), g: str(w.g), n: num(w.n), d: Math.min(num(w.d), num(w.n)) })),
+      weeks: (Array.isArray(h.weeks) ? h.weeks : []).filter(isObj).slice(0, 4).map((w: Record<string, any>) => {
+        const x: Hist["weeks"][number] = { t: str(w.t), g: str(w.g), n: num(w.n), d: Math.min(num(w.d), num(w.n)) };
+        if (Array.isArray(w.acts)) x.acts = w.acts.filter(isObj).map((a: Record<string, any>) => ({ t: str(a.t), n: num(a.n), d: Math.min(num(a.d), num(a.n)) }));
+        return x;
+      }),
     }));
     if (H.length) n.act.hist = H;
   }
@@ -156,8 +162,8 @@ export function startNext(st: Note, td: string = today(), carry = false): Note {
   if (ds.length) {
     const p = progOf(st, ds);
     const weeks = st.act.weeks.slice(0, 4).map((w, i) => {
-      const wp = progOf(st, weekOf(st, i, td).filter((k) => k < td));
-      return { t: w.t, g: w.g, n: wp.t, d: wp.d };
+      const wd = weekOf(st, i, td).filter((k) => k < td), wp = progOf(st, wd);
+      return { t: w.t, g: w.g, n: wp.t, d: wp.d, acts: actsOf(st, wd) };
     });
     const h: Hist = { start: s, end: ds[ds.length - 1], month: st.act.month, weeks, n: p.t, d: p.d };
     st.act.hist = [...(st.act.hist || []), h].slice(-HIST_MAX);
@@ -179,6 +185,18 @@ export function startNext(st: Note, td: string = today(), carry = false): Note {
   const cut = addD(td, -KEEP_DAYS);
   for (const k of Object.keys(st.act.days)) if (k < cut) delete st.act.days[k];
   return st;
+}
+
+/** 日付の範囲の行動を、行動の名前ごとにまとめた実行率(最初に出てきた順) */
+export function actsOf(st: Note, ds: string[]): ActStat[] {
+  const m = new Map<string, ActStat>();
+  ds.forEach((k) => (st.act.days[k] || []).forEach((x) => {
+    const t = x.t.trim() || "(名前なし)";
+    const a = m.get(t) || { t, n: 0, d: 0 };
+    a.n++; if (x.d) a.d++;
+    m.set(t, a);
+  }));
+  return [...m.values()];
 }
 
 /** 今日より後(今日を含む)で、今の4週間の中の日に、行動が入っている日の数(途中で始めるときに、新しい4週間に残る) */
