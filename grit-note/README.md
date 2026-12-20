@@ -161,6 +161,19 @@ npm run restore -- backups/grit-backup-XXXX.json --apply --recreate-users     # 
 - コーチは `create-coach` で作り直し、2段階認証とパスコードを設定し直します。招待リンクは戻しません。
 - **復元を一度試すには**、無料プランで作れる2つ目のプロジェクトを練習用に作り、マイグレーションを流してから、そちらの URL と鍵で `--apply --recreate-users` を実行するのが安全です。
 
+## パスワード再設定メール(Brevo の SMTP)
+
+Supabase 標準のメール送信は受講者に届かないので、Brevo(無料で1日300通)をつなぐ。
+
+1. Brevo で送信元のメールアドレスを登録して確認する(Senders)。gmail.com などの無料アドレスは、Brevo が送信元を自分のドメインのアドレスに書き換えて送る。自分のドメインのアドレスを認証すると届きやすい
+2. Brevo の **SMTP & API → SMTP** で、SMTP ログインを確かめ、SMTP キーを作る
+3. Supabase の **Authentication → Emails → SMTP Settings** で Custom SMTP を ON にし、Host `smtp-relay.brevo.com`・Port `587`・Username(SMTP ログイン)・Password(SMTP キー)・送信元を入れる
+4. **Authentication → Emails → Templates → Reset password** のリンクを、次の形にする(どのブラウザで開いても使えるよう、アプリ側で token_hash を確かめる)
+   ```
+   {{ .SiteURL }}/?type=recovery&token_hash={{ .TokenHash }}
+   ```
+   Site URL が公開中のアドレスになっていること
+
 ## パスワードを忘れた受講者がいるとき
 
 パスワードは元に戻せない形で保存されるので、コーチにも Supabase の管理画面にも見えません。SMTP を設定していれば、受講者がログイン画面の「パスワードを忘れた方」から自分で決め直せます。設定していないときは、コーチが仮のパスワードを入れます。
