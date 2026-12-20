@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お問い合わせ｜Tennis Mate 木村元翔</title>
+<meta name="description" content="Tennis Mate（名古屋の出張テニスレッスン・メンタルトレーニング）へのお問い合わせページ。フォームに入力すると、メールでお問い合わせいただけます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ee;--surface:#efeae0;--text:#1c1a17;--muted:#6b655a;--gold:#85652a;--line:#d9d1bf;--hero:#14120f;--hero-text:#f3ecdc;--on-gold:#fff;--err:#a3321f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13110e;--surface:#1b1814;--text:#eee7d6;--muted:#a49c88;--gold:#c9a45c;--line:#322d24;--hero:#0b0a08;--on-gold:#13110e;--err:#e0826f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13110e;--surface:#1b1814;--text:#eee7d6;--muted:#a49c88;--gold:#c9a45c;--line:#322d24;--hero:#0b0a08;--on-gold:#13110e;--err:#e0826f;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.95;font-weight:300;letter-spacing:.04em}
+a{color:inherit}
+header{background:var(--hero);color:var(--hero-text);padding:calc(env(safe-area-inset-top,0px) + 18px) 24px 18px;border-bottom:1px solid var(--gold)}
+header .in{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:1.3rem;letter-spacing:.2em;text-decoration:none}
+.tagline{font-family:"Cormorant Garamond",serif;font-size:.68rem;letter-spacing:.28em;color:var(--gold);display:block;margin-top:2px}
+header nav a{font-size:.85rem;opacity:.85;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:72px 24px 96px}
+.eyebrow{font-family:"Cormorant Garamond",serif;color:var(--gold);letter-spacing:.35em;font-size:.85rem;text-transform:uppercase;text-align:center}
+h1{font-weight:400;font-size:clamp(1.4rem,4vw,2rem);text-align:center;margin:10px 0 14px;letter-spacing:.14em}
+h1::after{content:"";display:block;width:44px;height:1px;background:var(--gold);margin:20px auto 0}
+.lead{color:var(--muted);font-size:.95rem;margin:30px 0 40px}
+form{display:grid;gap:26px}
+label{display:block;font-weight:600;font-size:.95rem;margin-bottom:8px}
+.req,.opt{font-size:.72rem;font-weight:400;letter-spacing:.1em;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.req{background:var(--gold);color:var(--on-gold)}
+.opt{border:1px solid var(--line);color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:12px 14px;min-height:48px}
+textarea{min-height:180px;resize:vertical;line-height:1.8}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+.hint{color:var(--muted);font-size:.8rem;margin:6px 0 0}
+.err{color:var(--err);font-size:.85rem;margin:6px 0 0;display:none}
+.bad .err{display:block}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:300;font-size:.9rem;margin:0}
+.agree input{width:22px;height:22px;min-height:0;margin:5px 0 0;flex:none;accent-color:var(--gold)}
+.btn{display:inline-block;font:inherit;padding:15px 38px;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);font-size:.95rem;letter-spacing:.2em;cursor:pointer;min-height:48px;text-decoration:none}
+.btn:hover{background:transparent;color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.ghost:hover{background:var(--gold);color:var(--on-gold)}
+.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.center{text-align:center}
+.box{border:1px solid var(--line);background:var(--surface);padding:24px 26px;font-size:.9rem}
+.box h2{font-size:1rem;font-weight:600;margin:0 0 8px;letter-spacing:.08em}
+.box p{margin:0 0 .8em}
+#done{display:none;margin-top:40px}
+#done.show{display:block}
+#done pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.85rem;background:var(--bg);border:1px solid var(--line);padding:16px;margin:12px 0;max-height:320px;overflow:auto}
+.addr{font-size:1.05rem;letter-spacing:.06em;word-break:break-all}
+.other{margin-top:56px}
+footer{background:var(--hero);color:#9d957f;text-align:center;font-size:.75rem;padding:30px 24px calc(env(safe-area-inset-bottom,0px) + 30px)}
+footer a{margin:0 10px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="logo" href="./">TENNIS MATE<span class="tagline">Wish less. Act more.</span></a><nav><a href="./">トップへ戻る</a></nav></div></header>
+
+<main>
+<div class="eyebrow">Contact</div>
+<h1>お問い合わせ</h1>
+<p class="lead">レッスンのご希望や日程、対応エリア、メンタルトレーニングのご相談など、お気軽にお問い合わせください。下のフォームに入力して「メールを作成する」を押すと、入力内容が入ったメールが開きます。そのまま送信してください。内容を確認のうえ、メールでご返信します。</p>
+
+<form id="f" novalidate>
+<div id="w-name"><label for="name">お名前<span class="req">必須</span></label><input id="name" name="name" autocomplete="name" required><p class="err">お名前を入力してください。</p></div>
+<div id="w-email"><label for="email">メールアドレス<span class="req">必須</span></label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="hint">ご返信はこちらのアドレスにお送りします。</p><p class="err">メールアドレスを正しく入力してください。</p></div>
+<div><label for="tel">電話番号<span class="opt">任意</span></label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel"></div>
+<div id="w-kind"><label for="kind">お問い合わせの種類<span class="req">必須</span></label>
+<select id="kind" name="kind" required>
+<option value="">選択してください</option>
+<option>出張テニスレッスン（プライベート・グループ）</option>
+<option>ジュニア・車いすテニスのレッスン</option>
+<option>メンタルトレーニング</option>
+<option>部活動の外部コーチ・大会帯同</option>
+<option>テニススクールのレッスン代行</option>
+<option>その他</option>
+</select><p class="err">お問い合わせの種類を選んでください。</p></div>
+<div><label for="when">ご希望の日時・場所<span class="opt">任意</span></label><input id="when" name="when" placeholder="例：土曜の午前、名古屋市内のコート"></div>
+<div id="w-msg"><label for="msg">お問い合わせ内容<span class="req">必須</span></label><textarea id="msg" name="msg" required placeholder="ご質問やご希望、人数・年齢・テニス歴などをご記入ください。"></textarea><p class="err">お問い合わせ内容を入力してください。</p></div>
+<div id="w-agree"><label class="agree"><input id="agree" type="checkbox" required><span><a href="https://www.tennismate.website/%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意します</span></label><p class="err">プライバシーポリシーへの同意が必要です。</p></div>
+<div class="center"><button class="btn" type="submit">メールを作成する</button></div>
+</form>
+
+<section id="done" class="box" aria-live="polite">
+<h2>メールアプリで送信してください</h2>
+<p>入力内容が入ったメールを開きました。メールアプリの<strong>送信ボタンを押すまで、お問い合わせは届きません。</strong></p>
+<p>メールアプリが開かない場合は、下の内容をコピーして、次のアドレスあてにメールでお送りください。</p>
+<p class="addr" id="to"></p>
+<pre id="body"></pre>
+<p class="center" style="margin:0"><button class="btn ghost" type="button" id="copy">内容をコピーする</button> <a class="btn ghost" id="again" href="#">もう一度メールを開く</a></p>
+<p class="hint center" id="copied" aria-live="polite"></p>
+</section>
+
+<div class="other box">
+<h2>メール・お電話でも受け付けています</h2>
+<p style="margin:0">MAIL <a id="mail" href="#"></a><br>TEL <a href="tel:08016292050">080-1629-2050</a></p>
+</div>
+</main>
+
+<footer>
+<div>© Tennis Mate 木村元翔　名古屋の出張テニスレッスン</div>
+<div style="margin-top:12px"><a href="./">トップページ</a><a href="https://www.tennismate.website/%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC/" target="_blank" rel="noopener">プライバシーポリシー</a></div>
+</footer>
+
+<script>
+{
+  // 受付先のメールアドレス。変えるときはここ1か所だけを書き換える
+  const TO = "tennismate.motoha@gmail.com";
+
+  const $ = (id) => document.getElementById(id);
+  const mail = $("mail");
+  mail.textContent = TO;
+  mail.href = "mailto:" + TO;
+  $("to").textContent = TO;
+
+  let subject = "", body = "";
+  const mailto = () => "mailto:" + TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+  const checks = [
+    ["w-name", () => $("name").value.trim() !== ""],
+    ["w-email", () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())],
+    ["w-kind", () => $("kind").value !== ""],
+    ["w-msg", () => $("msg").value.trim() !== ""],
+    ["w-agree", () => $("agree").checked],
+  ];
+
+  $("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let first = null;
+    for (const [id, ok] of checks) {
+      const good = ok();
+      $(id).classList.toggle("bad", !good);
+      if (!good && !first) first = $(id).querySelector("input,select,textarea");
+    }
+    if (first) { first.focus(); return; }
+
+    const v = (id) => $(id).value.trim();
+    subject = "【Tennis Mate】お問い合わせ（" + v("kind") + "）";
+    body = [
+      "Tennis Mate 木村元翔 様",
+      "",
+      "■お名前：" + v("name"),
+      "■メールアドレス：" + v("email"),
+      "■電話番号：" + (v("tel") || "なし"),
+      "■お問い合わせの種類：" + v("kind"),
+      "■ご希望の日時・場所：" + (v("when") || "なし"),
+      "■お問い合わせ内容：",
+      v("msg"),
+    ].join("\n");
+
+    $("body").textContent = "件名：" + subject + "\n\n" + body;
+    $("copied").textContent = "";
+    $("done").classList.add("show");
+    $("done").scrollIntoView({ behavior: "smooth", block: "start" });
+    location.href = mailto();
+  });
+
+  $("again").addEventListener("click", (e) => { e.preventDefault(); location.href = mailto(); });
+
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText("宛先：" + TO + "\n件名：" + subject + "\n\n" + body);
+      $("copied").textContent = "コピーしました。メールに貼り付けて送信してください。";
+    } catch {
+      $("copied").textContent = "コピーできませんでした。上の内容を選択してコピーしてください。";
+    }
+  });
+
+  // 入力し直したら、その項目のエラー表示を消す
+  $("f").addEventListener("input", (e) => e.target.closest(".bad")?.classList.remove("bad"));
+  $("f").addEventListener("change", (e) => e.target.closest(".bad")?.classList.remove("bad"));
+}
+</script>
+</body>
+</html>
