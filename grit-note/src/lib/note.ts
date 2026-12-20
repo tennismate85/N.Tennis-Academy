@@ -142,10 +142,16 @@ const KEEP_DAYS = 400;      // 毎日の行動の細かい記録は、約1年分
 /**
  * 今の4週間を「これまでの記録」に残し、今日から次の4週間を始める。
  * 記録に残すのは、開始日から昨日まで(4週間が終わっていれば4週間分)。
- * 今日以降の日に入れてあった行動は消さずに、新しい4週間に引き継ぐ。
+ * 今日以降の日に入れてあった行動は消さずに、新しい4週間に残る(行動は日付ごとに入っているため)。
+ * carry が true なら、前の4週間の行動を「同じ週・同じ曜日」の日に写す(完了のチェックは外す)。
  */
-export function startNext(st: Note, td: string = today()): Note {
+export function startNext(st: Note, td: string = today(), carry = false): Note {
   const s = startOf(st, td);
+  // 写すときに使う、前の4週間の日付(週ごと・曜日ごと)
+  const oldByWeekDow: Record<string, string> = {};
+  for (let w = 0; w < 4; w++) weekOf(st, w, td).forEach((k) => { oldByWeekDow[w + ":" + P(k).getDay()] = k; });
+  const src: Record<string, Task[]> = {};
+  if (carry) for (const k of Object.values(oldByWeekDow)) { const L = st.act.days[k]; if (Array.isArray(L) && L.length) src[k] = L.map((x) => ({ ...x })); }
   const ds = allDates(st, td).filter((k) => k < td);
   if (ds.length) {
     const p = progOf(st, ds);
@@ -159,10 +165,28 @@ export function startNext(st: Note, td: string = today()): Note {
   st.act.start = td;
   st.act.month = "";
   st.act.weeks = [{ t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }];
+  if (carry) {
+    for (let w = 0; w < 4; w++) {
+      weekOf(st, w, td).forEach((k) => {
+        const from = src[oldByWeekDow[w + ":" + P(k).getDay()]];
+        if (!from) return;
+        const L = st.act.days[k] || (st.act.days[k] = []);
+        const same = (a: Task, b: Task) => a.t === b.t && a.w === b.w && a.a === b.a;
+        from.forEach((x) => { if (!L.some((y) => same(x, y))) L.push({ w: x.w, t: x.t, a: x.a, d: false }); });
+      });
+    }
+  }
   const cut = addD(td, -KEEP_DAYS);
   for (const k of Object.keys(st.act.days)) if (k < cut) delete st.act.days[k];
   return st;
 }
+
+/** 今日より後(今日を含む)で、今の4週間の中の日に、行動が入っている日の数(途中で始めるときに、新しい4週間に残る) */
+export function futureDays(st: Note, td: string = today()) {
+  return allDates(st, td).filter((k) => k >= td && (st.act.days[k] || []).length).length;
+}
+/** 今の4週間に行動が1つでも入っているか */
+export function hasActions(st: Note, td: string = today()) { return progOf(st, allDates(st, td)).t > 0; }
 
 export const rate = (d: number, n: number) => (n ? Math.round(d / n * 100) : 0);
 

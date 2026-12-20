@@ -8,7 +8,7 @@
 import { esc } from "../lib/esc";
 import { readCache, writeCache } from "../lib/cache";
 import {
-  type IgnKey, type Note, allDates, blank, curWeek, hasContent, lab, norm, P, periodEnded, progOf, startNext, summaryOf, today, weekOf,
+  type IgnKey, type Note, allDates, blank, curWeek, futureDays, hasActions, hasContent, lab, norm, P, periodEnded, progOf, startNext, summaryOf, today, weekOf,
 } from "../lib/note";
 import { ApiError } from "../lib/api";
 import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, histHtml, lim } from "./common";
@@ -38,7 +38,7 @@ export function studentScreen(ctx: Ctx): Screen {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let retryLoad: ReturnType<typeof setTimeout> | undefined;
   let delStep = 0;
-  let nextStep = 0;        // 「次の4週間を始める」の確認(0: ボタン、1: 確認中)
+  let nextStep = 0, carryOn = false;        // 「次の4週間を始める」の確認(0: ボタン、1: 確認中)
   let pwOpen = false, pwBusy = false, pwMsg = "", pwOk = false;   // パスワード変更フォーム
   let disposed = false;
   const TD = () => today();
@@ -236,7 +236,10 @@ export function studentScreen(ctx: Ctx): Screen {
 
   function nextBox() {
     if (nextStep === 0) return '<div class="row2"><button class="btn" data-a="next">次の4週間を始める</button></div>';
-    return '<p class="note" style="margin:10px 0 0">今の4週間を「これまでの記録」に残して、今日 ' + lab(TD()) + " から新しい4週間を始めます。月間目標と週のテーマは空になります。今日より後の日に入れてある行動は、新しい4週間に引き継ぎます。</p>" +
+    const td = TD(), fd = futureDays(S, td);
+    return '<p class="note" style="margin:10px 0 0">今の4週間を「これまでの記録」に残して、今日 ' + lab(td) + " から新しい4週間を始めます。月間目標と週のテーマは空になります。" +
+      (fd ? "今日から先の日にもう入れてある行動(" + fd + "日分)は、そのまま新しい4週間に残ります。" : "新しい4週間は、行動が入っていない状態から始まります。") + "</p>" +
+      (hasActions(S, td) ? '<label class="chk"><input type="checkbox" id="carry"' + (carryOn ? " checked" : "") + '><span>前の4週間と同じ行動を入れる<small style="display:block;color:var(--muted);font-weight:400">同じ週・同じ曜日の行動を、新しい4週間に入れます。完了のチェックは外れた状態になります。</small></span></label>' : "") +
       '<div class="row2"><button class="btn" data-a="next2">今日から始める</button><button class="small" data-a="next-cancel">やめる</button></div>';
   }
 
@@ -279,6 +282,7 @@ export function studentScreen(ctx: Ctx): Screen {
     },
     change(e) {
       const c = e.target as HTMLInputElement;
+      if (c.id === "carry") { carryOn = c.checked; return; }
       if (c.dataset && c.dataset.a === "tg") {
         const L = days()[c.dataset.d!];
         const x = L && L[+c.dataset.i!];
@@ -323,9 +327,10 @@ export function studentScreen(ctx: Ctx): Screen {
       else if (a === "reset2") { S = blank(); save(); wk = null; open = {}; msg = "すべて消しました。"; ctx.render(); }
       else if (a === "logout") { ctx.logout(); }
       else if (a === "next") { nextStep = 1; ctx.render(); }
-      else if (a === "next-cancel") { nextStep = 0; ctx.render(); }
+      else if (a === "next-cancel") { nextStep = 0; carryOn = false; ctx.render(); }
       else if (a === "next2") {
-        S = startNext(S, TD()); nextStep = 0; wk = null; open = { plan: true }; save(); ctx.render();
+        const carry = carryOn && hasActions(S, TD());
+        S = startNext(S, TD(), carry); nextStep = 0; carryOn = false; wk = null; open = { plan: true }; save(); ctx.render();
         scrollTo({ top: 0 });
       }
       else if (a === "pw-open") { pwOpen = true; pwOk = false; pwMsg = ""; ctx.render(); const i = document.getElementById("pw0"); if (i) i.focus(); }
