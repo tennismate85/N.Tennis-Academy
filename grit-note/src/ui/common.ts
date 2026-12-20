@@ -83,7 +83,9 @@ export const ADMIN_LINE = "管理画面:閲覧専用です。受講者の記録�
  * open は開いている期間(data-k の値 → true)
  */
 export function histHtml(hist: Hist[] | undefined, open: Record<string, boolean>, title = "これまでの記録") {
-  if (!hist || !hist.length) return "";
+  // 記録がまだなくても、今の4週間のレポートは開けるようにする
+  if (!hist || !hist.length) return '<section class="hist"><h2>振り返りレポート</h2><p class="lead">今の4週間の、週ごとのテーマと行動ごとの実行率を見られます。4週間が終わって「次の4週間を始める」を押すと、ここに「これまでの記録」が残ります。</p>' +
+    '<div class="row2" style="margin:0"><button class="btn" data-a="report">振り返りレポートを見る</button></div></section>';
   let h = '<section class="hist"><h2>' + esc(title) + '</h2><p class="lead">終わった4週間ごとの実行率です。新しい順に並んでいます。</p>' +
     '<div class="row2" style="margin:0 0 10px"><button class="btn" data-a="report">振り返りレポートを見る</button></div>';
   for (let i = hist.length - 1; i >= 0; i--) {
