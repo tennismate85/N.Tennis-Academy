@@ -3,7 +3,7 @@
  * 画面のファイル(同じオリジンの静的ファイル)だけをキャッシュする。
  * 受講者の記録(Supabase への通信)は一切キャッシュしない。
  */
-const CACHE = "grit-shell-v1";
+const CACHE = "grit-shell-v2";   // アプリ名を変えたので、古い manifest を入れ替える
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

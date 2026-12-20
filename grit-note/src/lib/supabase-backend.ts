@@ -162,7 +162,7 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       for (const x of f.data?.all || []) {
         if (x.status !== "verified") await sb.auth.mfa.unenroll({ factorId: x.id });
       }
-      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "GRITノート " + new Date().toISOString().slice(0, 10) });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "GRIT4ステップ " + new Date().toISOString().slice(0, 10) });
       if (error) fail("MFA_ENROLL", error);
       return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
     },

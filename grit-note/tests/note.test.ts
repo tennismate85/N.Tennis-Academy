@@ -25,6 +25,8 @@ function extract(name: string): string {
 }
 
 const FNS = ["pad", "iso", "P", "addD", "diff", "okd", "blank", "norm", "startOf", "daysOf", "progOf", "weekOf", "allDates", "curWeek", "summaryOf", "makeDemo"];
+/** アプリ名を「GRITノート」から「GRIT4ステップ」に変えたので、まとめの見出しだけ読み替えて比べる */
+const renamed = (s: string) => s.replace("【GRITノート】", "【GRIT4ステップ】");
 function proto(TODAY: string, S?: unknown) {
   const src = 'var DOW="日月火水木金土";\n' + FNS.map(extract).join("\n") + "\nreturn {" + FNS.join(",") + "};";
   return new Function("TODAY", "S", src)(TODAY, S) as any;
@@ -65,8 +67,8 @@ describe("試作版との一致", () => {
         expect(N.progOf(st, N.allDates(st, td))).toEqual(p.progOf(st, p.allDates(st)));
         expect(N.progOf(st, [td])).toEqual(p.progOf(st, [td]));
         expect(N.curWeek(st, td)).toBe(p.curWeek());
-        expect(N.summaryOf(st, undefined, td)).toBe(p.summaryOf(st));
-        expect(N.summaryOf(st, "表示名", td)).toBe(p.summaryOf(st, "表示名"));
+        expect(N.summaryOf(st, undefined, td)).toBe(renamed(p.summaryOf(st)));
+        expect(N.summaryOf(st, "表示名", td)).toBe(renamed(p.summaryOf(st, "表示名")));
       }
     });
   }

@@ -20,7 +20,7 @@ function errText(e: unknown, fallback: string) {
 }
 
 function brand(sub: string) {
-  return '<section>' + eye("G", "GRIT note") + "<h2>" + esc(sub) + "</h2>";
+  return '<section>' + eye("G", "GRIT 4 Steps") + "<h2>" + esc(sub) + "</h2>";
 }
 
 // ---------- ログイン ----------
@@ -144,7 +144,7 @@ export function joinScreen(ctx: Ctx, token: string): Screen {
         return brand("招待リンクで登録") + '<p class="msg err" role="alert">' + why + "</p><p class=\"lead\">コーチに、新しい招待リンクを発行してもらってください。すでに登録済みの方は、ログインしてください。</p><div class=\"row2\"><button class=\"small\" data-a=\"cancel\">ログイン画面へ</button></div></section>";
       }
       const v = (n: string) => esc(form[n] || "");
-      return brand("GRITノートに登録") +
+      return brand("GRIT4ステップに登録") +
         '<p class="lead">コーチからの招待で、あなたのノートを作ります。</p>' +
         '<div class="consent"><b>はじめに、読んでください</b><ul>' +
         "<li>あなたが書いた目標・気持ち・毎日の行動の記録は、<b>あなたとコーチだけ</b>が見ます。</li>" +
@@ -163,7 +163,7 @@ export function joinScreen(ctx: Ctx, token: string): Screen {
         '<div class="guard"' + (minor ? "" : " hidden") + '><p class="lab" style="margin-top:0">保護者の方へ</p><p class="empty" style="margin:0 0 4px">18歳未満の方は、保護者の同意が必要です。保護者の方が入力してください。</p>' +
           '<label for="jg">保護者の氏名</label><input id="jg" name="gname" maxlength="50" value="' + v("gname") + '">' +
           '<label for="jgc">保護者の連絡先(電話番号またはメールアドレス)</label><input id="jgc" name="gcontact" maxlength="100" value="' + v("gcontact") + '">' +
-          '<label class="chk"><input type="checkbox" name="gconsent"><span>保護者として、上の説明を読み、子どもがGRITノートを使うことに同意します。</span></label></div>' +
+          '<label class="chk"><input type="checkbox" name="gconsent"><span>保護者として、上の説明を読み、子どもがGRIT4ステップを使うことに同意します。</span></label></div>' +
         '<label class="chk"><input type="checkbox" name="consent"><span>上の説明を読み、コーチが自分の記録を見ることに同意します。</span></label>' +
         '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + ">" + (busy ? "登録中…" : "同意して登録する") + "</button></div></form>" +
         '<p class="msg err" id="join-msg" role="alert">' + esc(note) + "</p></section>";
