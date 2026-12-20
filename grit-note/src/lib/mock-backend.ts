@@ -47,10 +47,18 @@ function previewNote(): Note {
     const dow = P(k).getDay(); if (dow === 0 || dow === 6) return;
     st.act.days[k] = [{ w: "練習前", t: "ランニング", a: "30分", d: rnd() < 0.8 }, { w: "練習後", t: "サーブ", a: "30球", d: rnd() < 0.65 }];
   });
-  // 前の4週間(ひとつ前の期間)の記録
-  const ps = addD(st.act.start, -28), pn = [10, 10, 10, 10], pd = [6, 7, 8, 7];
-  st.act.hist = [{ start: ps, end: addD(ps, 27), month: "練習前のトレーニングを習慣にする", n: 40, d: 28,
-    weeks: ["習慣づくり", "続ける", "増やす", "振り返り"].map((t, i) => ({ t, g: "", n: pn[i], d: pd[i] })) }];
+  // これまでの記録(見本:前の4期間。少しずつ実行率が上がっている)
+  const past = [
+    { month: "練習の前後にストレッチをする", w: ["始めてみる", "続ける", "時間を決める", "振り返り"], d: [[4, 10], [5, 10], [6, 10], [5, 10]] },
+    { month: "練習前のランニングを習慣にする", w: ["週3回", "週4回", "毎日", "振り返り"], d: [[5, 10], [6, 10], [7, 10], [7, 10]] },
+    { month: "サーブ練習を毎日続ける", w: ["30球", "40球", "50球", "振り返り"], d: [[7, 10], [6, 10], [8, 10], [8, 10]] },
+    { month: "練習前のトレーニングを習慣にする", w: ["習慣づくり", "続ける", "増やす", "振り返り"], d: [[6, 10], [7, 10], [8, 10], [7, 10]] },
+  ];
+  st.act.hist = past.map((x, i) => {
+    const s0 = addD(st.act.start, -28 * (past.length - i));
+    const weeks = x.w.map((t, k) => ({ t, g: "", n: x.d[k][1], d: x.d[k][0] }));
+    return { start: s0, end: addD(s0, 27), month: x.month, weeks, n: weeks.reduce((a, w) => a + w.n, 0), d: weeks.reduce((a, w) => a + w.d, 0) };
+  });
   return st;
 }
 /** localStorage が使えない環境(埋め込み表示など)では、メモリに置く */

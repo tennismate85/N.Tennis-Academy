@@ -114,3 +114,26 @@ body.mock header::before{content:"開発用モック:データはこのブラウ
 .hist .hw small{flex-basis:100%;color:var(--muted)}
 .done-card{border:2px solid var(--accent);border-radius:10px;padding:14px;margin:12px 0;background:var(--soft)}
 .done-card b{font-size:17px}
+/* 振り返りレポート */
+.rchart{display:block;width:100%;max-width:440px;height:auto;margin:6px auto 2px;overflow:visible}
+.rchart .cg{stroke:var(--line);stroke-width:1}
+.rchart .cb{fill:var(--accent)}
+.rchart .ct{fill:var(--muted);font-size:10px}
+.rchart .cv{fill:var(--ink);font-size:11px;font-weight:700}
+.rchart g:hover .cb{opacity:.8}
+.report .rp{padding:10px 0;border-top:1px solid var(--line)}
+.report .rp:first-of-type{border-top:0}
+.report .rph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.report .rpm{margin:4px 0 0;font-size:14px}
+.report .rpw{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:13px;color:var(--muted)}
+.report .rpw b{color:var(--ink)}
+@media print{
+  :root:root{--bg:#fff;--ink:#14232b;--muted:#46585e;--card:#fff;--line:#d3ddd8;--accent:#1f5d50;--soft:#eef3f0;color-scheme:light}
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  header,.nav,.noprint,.skip{display:none!important}
+  main,body.has-nav main{max-width:none;padding:0}
+  section,.card{border:1px solid var(--line);break-inside:avoid}
+  .report .rp{break-inside:avoid}
+  .bar,.bar i,.rchart .cb,.stat,.ro{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

@@ -11,6 +11,7 @@ import {
   type IgnKey, type Note, allDates, blank, curWeek, futureDays, hasActions, hasContent, lab, norm, P, periodEnded, progOf, startNext, summaryOf, today, weekOf,
 } from "../lib/note";
 import { ApiError } from "../lib/api";
+import { reportHtml } from "./report";
 import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, histHtml, lim } from "./common";
 
 type Sync = "init" | "cloud" | "saving" | "offline" | "readfail" | "error";
@@ -38,7 +39,8 @@ export function studentScreen(ctx: Ctx): Screen {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let retryLoad: ReturnType<typeof setTimeout> | undefined;
   let delStep = 0;
-  let nextStep = 0, carryOn = false;        // 「次の4週間を始める」の確認(0: ボタン、1: 確認中)
+  let nextStep = 0, carryOn = false;
+  let report = false;      // 振り返りレポートを表示中        // 「次の4週間を始める」の確認(0: ボタン、1: 確認中)
   let pwOpen = false, pwBusy = false, pwMsg = "", pwOk = false;   // パスワード変更フォーム
   let disposed = false;
   const TD = () => today();
@@ -271,6 +273,7 @@ export function studentScreen(ctx: Ctx): Screen {
     render() {
       if (!loaded) return '<p class="empty">読み込み中…</p>';
       document.querySelectorAll<HTMLElement>("#nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
+      if (report) return reportHtml(S.goal.name || ctx.profile?.display_name || "", S, TD());
       return tab === "goal" ? viewGoal() : tab === "road" ? viewRoad() : tab === "ign" ? viewIgn() : viewAct();
     },
     input(e) {
@@ -300,7 +303,7 @@ export function studentScreen(ctx: Ctx): Screen {
       }
     },
     click(b) {
-      if (b.dataset.tab) { tab = b.dataset.tab as typeof tab; msg = ""; delStep = 0; ctx.render(); scrollTo(0, 0); return true; }
+      if (b.dataset.tab) { tab = b.dataset.tab as typeof tab; report = false; msg = ""; delStep = 0; ctx.render(); scrollTo(0, 0); return true; }
       const a = b.dataset.a;
       if (!a || !loaded) return;
       if (a === "reload") { sync = "init"; ctx.renderHead(); load(); }
@@ -326,6 +329,9 @@ export function studentScreen(ctx: Ctx): Screen {
       else if (a === "reset") { b.dataset.a = "reset2"; b.textContent = "本当に全部消す"; b.classList.add("danger"); }
       else if (a === "reset2") { S = blank(); save(); wk = null; open = {}; msg = "すべて消しました。"; ctx.render(); }
       else if (a === "logout") { ctx.logout(); }
+      else if (a === "report") { report = true; ctx.render(); scrollTo(0, 0); }
+      else if (a === "report-back") { report = false; ctx.render(); scrollTo(0, 0); }
+      else if (a === "print") { print(); }
       else if (a === "next") { nextStep = 1; ctx.render(); }
       else if (a === "next-cancel") { nextStep = 0; carryOn = false; ctx.render(); }
       else if (a === "next2") {
