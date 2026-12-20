@@ -3,6 +3,7 @@
  * データはこのブラウザの localStorage に入るだけで、権限の保護はない。本番では使わない。
  */
 import { ApiError, type AuthEvent, type Backend, type Invite, type PassCfg, type Profile, type Status } from "./api";
+import { type Note, P, addD, allDates, blank, today } from "./note";
 
 interface MUser extends Profile { email: string; pw: string; mfa: boolean }
 interface MInvite extends Invite { token: string }
@@ -23,10 +24,45 @@ function seed(): DB {
       { id: "coach-1", email: "coach@example.com", pw: "coach1234", role: "coach", display_name: "コーチ", status: "active", created_at: now, last_login_at: null, is_minor: false, mfa: false },
       { id: "student-1", email: "student@example.com", pw: "student123", role: "student", display_name: "見本 花子", status: "active", created_at: now, last_login_at: null, is_minor: true, mfa: false },
     ],
-    notes: {},
+    notes: import.meta.env.VITE_PREVIEW === "1" ? { "student-1": { data: previewNote(), updated: Date.now() - 2 * 36e5 } } : {},
     invites: [{ id: "inv-1", token: MOCK_INVITE, memo: "見本の招待", created_at: now, expires_at: new Date(Date.now() + 30 * 864e5).toISOString(), used_at: null, used_by: null }],
     pass: {},
   };
+}
+/**
+ * 見本の画面(VITE_PREVIEW)の「見本 花子」のノート。
+ * 「次の4週間を始める」と「これまでの記録」を試せるよう、4週間が終わった直後の状態にしておく(前の4週間の記録も1つ入れる)。
+ */
+function previewNote(): Note {
+  const td = today(), st = blank(td);
+  st.goal = { name: "見本 花子", wish: "県大会でベスト8に入る", deadline: "中学3年生の夏までに", scene: "仲間と喜び合っている", why: "テニスが好きで、もっと強くなりたいから", decl: "私は、中学3年生の夏までに、県大会でベスト8に入る。", date: addD(td, -60) };
+  st.road.period = "1年"; st.road.result = "1年間で、県大会ベスト8に入る。";
+  st.road.f = [{ s: "最後まで戦い抜く体力がある状態", a: ["平日、練習前にランニング30分", "縄跳び15分"] }, { s: "サーブが安定している状態", a: ["練習後にサーブを30球", ""] }, { s: "試合で緊張しても自分らしく打てる状態", a: ["試合前のルーティンを毎回行う", ""] }];
+  st.act.start = addD(td, -30);
+  st.act.month = "体力とサーブを毎日の習慣にする";
+  st.act.weeks = [{ t: "習慣づくり", g: "平日の練習前にランニング" }, { t: "回数を増やす", g: "サーブ練習を毎日" }, { t: "質を上げる", g: "フォームを意識する" }, { t: "振り返り", g: "1か月の成果を確認する" }];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  allDates(st, td).forEach((k) => {
+    const dow = P(k).getDay(); if (dow === 0 || dow === 6) return;
+    st.act.days[k] = [{ w: "練習前", t: "ランニング", a: "30分", d: rnd() < 0.8 }, { w: "練習後", t: "サーブ", a: "30球", d: rnd() < 0.65 }];
+  });
+  // これまでの記録(見本:前の4期間。少しずつ実行率が上がっている)
+  const past = [
+    { month: "練習の前後にストレッチをする", w: ["始めてみる", "続ける", "時間を決める", "振り返り"], d: [[4, 10], [5, 10], [6, 10], [5, 10]] },
+    { month: "練習前のランニングを習慣にする", w: ["週3回", "週4回", "毎日", "振り返り"], d: [[5, 10], [6, 10], [7, 10], [7, 10]] },
+    { month: "サーブ練習を毎日続ける", w: ["30球", "40球", "50球", "振り返り"], d: [[7, 10], [6, 10], [8, 10], [8, 10]] },
+    { month: "練習前のトレーニングを習慣にする", w: ["習慣づくり", "続ける", "増やす", "振り返り"], d: [[6, 10], [7, 10], [8, 10], [7, 10]] },
+  ];
+  st.act.hist = past.map((x, i) => {
+    const s0 = addD(st.act.start, -28 * (past.length - i));
+    const weeks = x.w.map((t, k) => {
+      const d = x.d[k][0], n = x.d[k][1], a = Math.ceil(d / 2);
+      return { t, g: "", n, d, acts: [{ w: "練習前", a: "30分", t: "ランニング", n: n / 2, d: a }, { w: "練習後", a: "30球", t: "サーブ", n: n / 2, d: d - a }] };
+    });
+    return { start: s0, end: addD(s0, 27), month: x.month, weeks, n: weeks.reduce((a, w) => a + w.n, 0), d: weeks.reduce((a, w) => a + w.d, 0) };
+  });
+  return st;
 }
 /** localStorage が使えない環境(埋め込み表示など)では、メモリに置く */
 const mem = new Map<string, string>();

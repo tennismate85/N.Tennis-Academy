@@ -7,7 +7,8 @@ import { type Invite, type NoteChange, type PassCfg, type Profile, inviteUrl } f
 import { esc } from "../lib/esc";
 import { type Note, allDates, blank, isStale, lab, makeDemo, norm, progOf, rel, summaryOf, today, weekOf, daysOf } from "../lib/note";
 import { checkPass, makePass } from "../lib/passcode";
-import { type Ctx, type Head, type Screen, ADMIN_LINE, copyText, eye, fmtDate, lim } from "./common";
+import { defaultPeriod, reportHtml } from "./report";
+import { type Ctx, type Head, type Screen, ADMIN_LINE, copyText, eye, fmtDate, histHtml, lim } from "./common";
 
 interface Row { id: string; st: Note; u: number; name: string; status: Profile["status"] | null; t0: ReturnType<typeof progOf>; t4: ReturnType<typeof progOf> }
 
@@ -26,6 +27,7 @@ export function adminScreen(ctx: Ctx): Screen {
   let newInv: { url: string; exp: string; memo: string } | null = null;
   let sub: "list" | "manage" = "list";
   let sel: string | null = null, sortBy: "new" | "old" | "low" = "new";
+  let report: string | null = null;   // 選んだ受講者の振り返りレポートで見ている期(null: 閉じている)
   let msg = "", adminErr = "", manageMsg = "";
   let confirmDel: string | null = null;
   const open: Record<string, boolean> = {};
@@ -190,7 +192,7 @@ export function adminScreen(ctx: Ctx): Screen {
       });
       h += '<details class="day" data-k="adm-' + w + '"' + (open["adm-" + w] ? " open" : "") + ' style="margin-top:8px"><summary><span>第' + (w + 1) + "週 " + esc(wo.t || "") + '</span><span class="empty">' + wp.r + "%(" + wp.d + "/" + wp.t + ')</span></summary><div class="in">' + (wo.g ? '<p class="ro">' + esc(wo.g) + "</p>" : "") + (body || '<p class="empty">この週の行動はまだありません。</p>') + "</div></details>";
     }
-    return h + "</section>";
+    return h + "</section>" + histHtml(ac.hist, open);
   }
 
   // ---------- 招待・受講者管理 ----------
@@ -307,7 +309,10 @@ export function adminScreen(ctx: Ctx): Screen {
     render() {
       if (!unlocked) return viewLock();
       if (sub === "manage" && !DEMO) return viewManage();
-      if (sel && (cur()[sel] || (!DEMO && PROF[sel]))) return viewDetail(sel);
+      if (sel && (cur()[sel] || (!DEMO && PROF[sel]))) {
+        if (report !== null) { const r = rows().find((x) => x.id === sel)!; return reportHtml(r.name, r.st, today(), report); }
+        return viewDetail(sel);
+      }
       sel = null;
       return viewList();
     },
@@ -324,6 +329,7 @@ export function adminScreen(ctx: Ctx): Screen {
       }
     },
     toggle(d) { if (d.dataset.k) open[d.dataset.k] = d.open; },
+    change(e) { const c = e.target as HTMLSelectElement; if (c.id === "rp-sel" && report !== null) { report = c.value; ctx.render(); } },
     click(b) {
       const a = b.dataset.a;
       if (!a) return;
@@ -331,9 +337,11 @@ export function adminScreen(ctx: Ctx): Screen {
       if (a === "logout") { ctx.logout(); return true; }
       if (!unlocked) return;
       if (a === "lock") { doLock(); ctx.render(); scrollTo(0, 0); }
-      else if (a === "sub") { sub = b.dataset.s as typeof sub; sel = null; msg = ""; manageMsg = ""; confirmDel = null; if (sub === "manage") { DEMO = false; loadInvites(); } ctx.render(); scrollTo(0, 0); }
-      else if (a === "open") { sel = b.dataset.id!; msg = ""; ctx.render(); scrollTo(0, 0); }
-      else if (a === "back") { sel = null; msg = ""; ctx.render(); }
+      else if (a === "sub") { sub = b.dataset.s as typeof sub; sel = null; report = null; msg = ""; manageMsg = ""; confirmDel = null; if (sub === "manage") { DEMO = false; loadInvites(); } ctx.render(); scrollTo(0, 0); }
+      else if (a === "report") { const r = sel ? rows().find((x) => x.id === sel) : null; report = r ? defaultPeriod(r.st) : null; ctx.render(); scrollTo(0, 0); }
+      else if (a === "report-back") { report = null; ctx.render(); scrollTo(0, 0); }
+      else if (a === "open") { sel = b.dataset.id!; report = null; msg = ""; ctx.render(); scrollTo(0, 0); }
+      else if (a === "back") { sel = null; report = null; msg = ""; ctx.render(); }
       else if (a === "sort") { sortBy = b.dataset.s as typeof sortBy; ctx.render(); }
       else if (a === "acopy") {
         if (sel) { const r = rows().find((x) => x.id === sel); if (r) { msg = copyText(summaryOf(r.st, r.name)) ? "コピーしました。" : "コピーできませんでした。"; ctx.render(); } }

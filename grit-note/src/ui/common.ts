@@ -1,5 +1,6 @@
 import type { Backend, Profile, Session } from "../lib/api";
 import { esc } from "../lib/esc";
+import { type Hist, lab, rate } from "../lib/note";
 
 /** 画面上部(ヘッダー)に出す内容 */
 export interface Head {
@@ -76,3 +77,28 @@ export function fmtDate(isoStr: string | null | undefined, withTime = false) {
 
 export const PRIVACY_LINE = "記録はあなたとコーチだけが見られます。他の受講者には表示されません。";
 export const ADMIN_LINE = "管理画面:閲覧専用です。受講者の記録は変更できません。";
+
+/**
+ * 「これまでの記録」:終わった4週間ごとの実行率。受講者のノートとコーチの詳細画面で同じ表示にする。
+ * open は開いている期間(data-k の値 → true)
+ */
+export function histHtml(hist: Hist[] | undefined, open: Record<string, boolean>, title = "これまでの記録") {
+  // 記録がまだなくても、今の4週間のレポートは開けるようにする
+  if (!hist || !hist.length) return '<section class="hist"><h2>振り返りレポート</h2><p class="lead">今の4週間の、週ごとのテーマと行動ごとの実行率を見られます。4週間が終わって「次の4週間を始める」を押すと、ここに「これまでの記録」が残ります。</p>' +
+    '<div class="row2" style="margin:0"><button class="btn" data-a="report">振り返りレポートを見る</button></div></section>';
+  let h = '<section class="hist"><h2>' + esc(title) + '</h2><p class="lead">終わった4週間ごとの実行率です。新しい順に並んでいます。</p>' +
+    '<div class="row2" style="margin:0 0 10px"><button class="btn" data-a="report">振り返りレポートを見る</button></div>';
+  for (let i = hist.length - 1; i >= 0; i--) {
+    const x = hist[i], r = rate(x.d, x.n), k = "hist-" + x.start;
+    h += '<details class="day" data-k="' + k + '"' + (open[k] ? " open" : "") + "><summary><span>第" + (i + 1) + "期 " + lab(x.start) + "〜" + lab(x.end) + '</span><span class="empty">' + r + "%(" + x.d + "/" + x.n + ")</span></summary>" +
+      '<div class="in"><div class="bar" role="img" aria-label="第' + (i + 1) + "期の実行率 " + r + '%"><i style="width:' + r + '%"></i></div>' +
+      (x.month ? '<p class="lab">月間目標</p><p class="ro">' + esc(x.month) + "</p>" : "");
+    x.weeks.forEach((w, j) => {
+      if (!w.n && !w.t && !w.g) return;
+      h += '<div class="hw"><b>第' + (j + 1) + "週" + (w.t ? " " + esc(w.t) : "") + '</b><span class="empty">' + (w.n ? rate(w.d, w.n) + "%(" + w.d + "/" + w.n + ")" : "行動なし") + "</span>" +
+        (w.g ? '<small>' + esc(w.g) + "</small>" : "") + "</div>";
+    });
+    h += "</div></details>";
+  }
+  return h + "</section>";
+}

@@ -8,10 +8,11 @@
 import { esc } from "../lib/esc";
 import { readCache, writeCache } from "../lib/cache";
 import {
-  type IgnKey, type Note, allDates, blank, curWeek, hasContent, lab, norm, P, progOf, summaryOf, today, weekOf,
+  type IgnKey, type Note, allDates, blank, curWeek, futureDays, hasActions, hasContent, lab, norm, P, periodEnded, progOf, startNext, summaryOf, today, weekOf,
 } from "../lib/note";
 import { ApiError } from "../lib/api";
-import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, lim } from "./common";
+import { defaultPeriod, reportHtml } from "./report";
+import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, histHtml, lim } from "./common";
 
 type Sync = "init" | "cloud" | "saving" | "offline" | "readfail" | "error";
 const SYNC: Record<Sync, string> = {
@@ -38,6 +39,8 @@ export function studentScreen(ctx: Ctx): Screen {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let retryLoad: ReturnType<typeof setTimeout> | undefined;
   let delStep = 0;
+  let nextStep = 0, carryOn = false;   // 「次の4週間を始める」の確認(0: ボタン、1: 確認中)と、前の行動を引き継ぐか
+  let report: string | null = null;    // 振り返りレポートで見ている期(null: レポートを閉じている)
   let pwOpen = false, pwBusy = false, pwMsg = "", pwOk = false;   // パスワード変更フォーム
   let disposed = false;
   const TD = () => today();
@@ -213,9 +216,11 @@ export function studentScreen(ctx: Ctx): Screen {
     const wp = prog(weekOf(S, wk, td)), ap = prog(allDates(S, td));
     let h = '<section>' + eye("T", "Step 4 · Take action") + '<h2>ステップ4:行動スケジュール</h2><p class="lead">4週間で、願いを毎日の行動に変える。</p>' +
       "<div><b>第" + (wk + 1) + "週の実行率 " + wp.r + '%</b> <span class="empty">(' + wp.d + "/" + wp.t + ')</span><div class="bar" role="img" aria-label="第' + (wk + 1) + "週の実行率 " + wp.r + '%"><i style="width:' + wp.r + '%"></i></div><span class="empty">4週間の合計 ' + ap.r + "%(" + ap.d + "/" + ap.t + ')</span><div class="bar thin" role="img" aria-label="4週間の実行率 ' + ap.r + '%"><i style="width:' + ap.r + '%"></i></div></div>' +
+      (periodEnded(S, td) ? '<div class="done-card" role="status"><b>4週間が終わりました。おつかれさまでした!</b><p style="margin:6px 0 0">4週間の実行率は <b>' + ap.r + "%</b>(" + ap.d + "/" + ap.t + ")でした。この4週間は「これまでの記録」に残せます。</p>" + nextBox() + "</div>" : "") +
       '<details class="plan" data-k="plan"' + (open.plan ? " open" : "") + '><summary>月間計画を書く・見る</summary>' +
       f("act.start", "開始日", "", "date") + f("act.month", "月間目標(1か月で取り組むこと)", "例:まずは体力・体幹トレーニングをする", "ta");
     for (let i = 0; i < 4; i++) h += f("act.weeks." + i + ".t", "第" + (i + 1) + "週のテーマ(一言で)", "例:練習前トレーニングを習慣にする") + f("act.weeks." + i + ".g", "第" + (i + 1) + "週の行動目標", "例:平日練習前にランニング30分か縄跳び15分", "ta");
+    if (!periodEnded(S, td)) h += '<p class="lab">次の4週間</p><p class="empty" style="margin:0">4週間の途中でも、今日から新しい4週間を始められます。</p>' + nextBox();
     h += '</details></section><div class="weeks" role="group" aria-label="週の切り替え">';
     for (let j = 0; j < 4; j++) h += '<button data-a="wk" data-w="' + j + '" aria-pressed="' + (j === wk) + '">第' + (j + 1) + "週</button>";
     h += "</div>";
@@ -228,7 +233,16 @@ export function studentScreen(ctx: Ctx): Screen {
         (L.length ? L.map((x, n) => taskHtml(k, x, n)).join("") : '<p class="empty">この日の行動はまだありません。</p>') +
         addRow('data-drow="' + k + '"') + '<div class="row2"><button class="btn" data-a="add" data-d="' + k + '">この日に追加</button></div></div></details>';
     });
-    return h;
+    return h + histHtml(S.act.hist, open);
+  }
+
+  function nextBox() {
+    if (nextStep === 0) return '<div class="row2"><button class="btn" data-a="next">次の4週間を始める</button></div>';
+    const td = TD(), fd = futureDays(S, td);
+    return '<p class="note" style="margin:10px 0 0">今の4週間を「これまでの記録」に残して、今日 ' + lab(td) + " から新しい4週間を始めます。月間目標と週のテーマは空になります。" +
+      (fd ? "今日から先の日にもう入れてある行動(" + fd + "日分)は、そのまま新しい4週間に残ります。" : "新しい4週間は、行動が入っていない状態から始まります。") + "</p>" +
+      (hasActions(S, td) ? '<label class="chk"><input type="checkbox" id="carry"' + (carryOn ? " checked" : "") + '><span>前の4週間と同じ行動を入れる<small style="display:block;color:var(--muted);font-weight:400">同じ週・同じ曜日の行動を、新しい4週間に入れます。完了のチェックは外れた状態になります。</small></span></label>' : "") +
+      '<div class="row2"><button class="btn" data-a="next2">今日から始める</button><button class="small" data-a="next-cancel">やめる</button></div>';
   }
 
   function addTask(k: string, box: Element | null) {
@@ -245,7 +259,7 @@ export function studentScreen(ctx: Ctx): Screen {
     const p = prog([TD()]);
     return {
       decl: S.goal.decl || S.goal.wish || "",
-      chip: p.t ? "今日の行動 " + p.d + " / " + p.t + " 完了" : "",
+      chip: p.t ? "今日の行動 " + p.d + " / " + p.t + " 完了" : periodEnded(S, TD()) ? "4週間が終わりました" : "",
       privacy: PRIVACY_LINE,
       status: SYNC[sync],
       statusAction: sync === "readfail" ? { a: "reload", label: "再読み込み" } : sync === "error" ? { a: "retry", label: "もう一度保存" } : undefined,
@@ -259,6 +273,7 @@ export function studentScreen(ctx: Ctx): Screen {
     render() {
       if (!loaded) return '<p class="empty">読み込み中…</p>';
       document.querySelectorAll<HTMLElement>("#nav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
+      if (report !== null) return reportHtml(S.goal.name || ctx.profile?.display_name || "", S, TD(), report);
       return tab === "goal" ? viewGoal() : tab === "road" ? viewRoad() : tab === "ign" ? viewIgn() : viewAct();
     },
     input(e) {
@@ -270,6 +285,8 @@ export function studentScreen(ctx: Ctx): Screen {
     },
     change(e) {
       const c = e.target as HTMLInputElement;
+      if (c.id === "carry") { carryOn = c.checked; return; }
+      if (c.id === "rp-sel") { report = c.value; ctx.render(); return; }
       if (c.dataset && c.dataset.a === "tg") {
         const L = days()[c.dataset.d!];
         const x = L && L[+c.dataset.i!];
@@ -287,7 +304,7 @@ export function studentScreen(ctx: Ctx): Screen {
       }
     },
     click(b) {
-      if (b.dataset.tab) { tab = b.dataset.tab as typeof tab; msg = ""; delStep = 0; ctx.render(); scrollTo(0, 0); return true; }
+      if (b.dataset.tab) { tab = b.dataset.tab as typeof tab; report = null; msg = ""; delStep = 0; ctx.render(); scrollTo(0, 0); return true; }
       const a = b.dataset.a;
       if (!a || !loaded) return;
       if (a === "reload") { sync = "init"; ctx.renderHead(); load(); }
@@ -313,6 +330,15 @@ export function studentScreen(ctx: Ctx): Screen {
       else if (a === "reset") { b.dataset.a = "reset2"; b.textContent = "本当に全部消す"; b.classList.add("danger"); }
       else if (a === "reset2") { S = blank(); save(); wk = null; open = {}; msg = "すべて消しました。"; ctx.render(); }
       else if (a === "logout") { ctx.logout(); }
+      else if (a === "report") { report = defaultPeriod(S); ctx.render(); scrollTo(0, 0); }
+      else if (a === "report-back") { report = null; ctx.render(); scrollTo(0, 0); }
+      else if (a === "next") { nextStep = 1; ctx.render(); }
+      else if (a === "next-cancel") { nextStep = 0; carryOn = false; ctx.render(); }
+      else if (a === "next2") {
+        const carry = carryOn && hasActions(S, TD());
+        S = startNext(S, TD(), carry); nextStep = 0; carryOn = false; wk = null; open = { plan: true }; save(); ctx.render();
+        scrollTo({ top: 0 });
+      }
       else if (a === "pw-open") { pwOpen = true; pwOk = false; pwMsg = ""; ctx.render(); const i = document.getElementById("pw0"); if (i) i.focus(); }
       else if (a === "pw-cancel") { pwOpen = false; pwMsg = ""; ctx.render(); }
       else if (a === "del-me") { delStep = 1; ctx.render(); }

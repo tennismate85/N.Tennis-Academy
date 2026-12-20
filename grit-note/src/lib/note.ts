@@ -4,12 +4,22 @@
  */
 
 export interface Task { w: string; t: string; a: string; d: boolean }
+/** 終わった4週間の記録(「次の4週間を始める」で残す)。n は行動の数、d は完了した数 */
+/** 行動ごとの実行率(いつ w・どのくらい a・何を t が同じ行動ごとに、入っていた数 n と完了した数 d) */
+export interface ActStat { w?: string; a?: string; t: string; n: number; d: number }
+/** 行動を「いつ ・ どのくらい ・ 何を」の順につなげた表記 */
+export const actLabel = (x: { w?: string; a?: string; t: string }) => [x.w, x.a, x.t].map((v) => (v || "").trim()).filter(Boolean).join(" ・ ") || "(名前なし)";
+export interface Hist {
+  start: string; end: string; month: string;
+  weeks: { t: string; g: string; n: number; d: number; acts?: ActStat[] }[];
+  n: number; d: number;
+}
 export interface Note {
   v: number;
   goal: { name: string; wish: string; deadline: string; scene: string; why: string; decl: string; date: string };
   road: { period: string; result: string; f: { s: string; a: string[] }[] };
   ign: { happy: string[]; fun: string[]; frus: string[]; sad: string[]; vow: string[] };
-  act: { start: string; month: string; weeks: { t: string; g: string }[]; days: Record<string, Task[]> };
+  act: { start: string; month: string; weeks: { t: string; g: string }[]; days: Record<string, Task[]>; hist?: Hist[] };
 }
 export type IgnKey = keyof Note["ign"];
 export const IGN_KEYS: IgnKey[] = ["happy", "fun", "frus", "sad", "vow"];
@@ -84,6 +94,19 @@ export function norm(o: unknown, td: string = today()): Note {
       n.act.days[k] = L.filter(isObj).map((x) => ({ w: str(x.w), t: str(x.t), a: str(x.a), d: x.d === true }));
     }
   }
+  // これまでの記録(試作版にはない項目。あるときだけ持つ)
+  if (Array.isArray(act.hist)) {
+    const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+    const H = act.hist.filter((h: unknown) => isObj(h) && okd(h.start) && okd(h.end)).map((h: Record<string, any>): Hist => ({
+      start: h.start, end: h.end, month: str(h.month), n: num(h.n), d: Math.min(num(h.d), num(h.n)),
+      weeks: (Array.isArray(h.weeks) ? h.weeks : []).filter(isObj).slice(0, 4).map((w: Record<string, any>) => {
+        const x: Hist["weeks"][number] = { t: str(w.t), g: str(w.g), n: num(w.n), d: Math.min(num(w.d), num(w.n)) };
+        if (Array.isArray(w.acts)) x.acts = w.acts.filter(isObj).map((a: Record<string, any>) => ({ w: str(a.w), a: str(a.a), t: str(a.t), n: num(a.n), d: Math.min(num(a.d), num(a.n)) }));
+        return x;
+      }),
+    }));
+    if (H.length) n.act.hist = H;
+  }
   return n;
 }
 
@@ -117,6 +140,76 @@ export function curWeek(st: Note, td: string = today()) {
   const n = Math.floor(diff(startOf(st, td), td) / 7);
   return Math.max(0, Math.min(3, n));
 }
+
+/** 4週間(28日)が終わったか */
+export function periodEnded(st: Note, td: string = today()) { return diff(startOf(st, td), td) >= 28; }
+
+const HIST_MAX = 60;        // 記録は最大60期間(約5年)
+const KEEP_DAYS = 400;      // 毎日の行動の細かい記録は、約1年分だけ残す(1人あたりの保存容量の上限のため)
+
+/**
+ * 今の4週間を「これまでの記録」に残し、今日から次の4週間を始める。
+ * 記録に残すのは、開始日から昨日まで(4週間が終わっていれば4週間分)。
+ * 今日以降の日に入れてあった行動は消さずに、新しい4週間に残る(行動は日付ごとに入っているため)。
+ * carry が true なら、前の4週間の行動を「同じ週・同じ曜日」の日に写す(完了のチェックは外す)。
+ */
+export function startNext(st: Note, td: string = today(), carry = false): Note {
+  const s = startOf(st, td);
+  // 写すときに使う、前の4週間の日付(週ごと・曜日ごと)
+  const oldByWeekDow: Record<string, string> = {};
+  for (let w = 0; w < 4; w++) weekOf(st, w, td).forEach((k) => { oldByWeekDow[w + ":" + P(k).getDay()] = k; });
+  const src: Record<string, Task[]> = {};
+  if (carry) for (const k of Object.values(oldByWeekDow)) { const L = st.act.days[k]; if (Array.isArray(L) && L.length) src[k] = L.map((x) => ({ ...x })); }
+  const ds = allDates(st, td).filter((k) => k < td);
+  if (ds.length) {
+    const p = progOf(st, ds);
+    const weeks = st.act.weeks.slice(0, 4).map((w, i) => {
+      const wd = weekOf(st, i, td).filter((k) => k < td), wp = progOf(st, wd);
+      return { t: w.t, g: w.g, n: wp.t, d: wp.d, acts: actsOf(st, wd) };
+    });
+    const h: Hist = { start: s, end: ds[ds.length - 1], month: st.act.month, weeks, n: p.t, d: p.d };
+    st.act.hist = [...(st.act.hist || []), h].slice(-HIST_MAX);
+  }
+  st.act.start = td;
+  st.act.month = "";
+  st.act.weeks = [{ t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }];
+  if (carry) {
+    for (let w = 0; w < 4; w++) {
+      weekOf(st, w, td).forEach((k) => {
+        const from = src[oldByWeekDow[w + ":" + P(k).getDay()]];
+        if (!from) return;
+        const L = st.act.days[k] || (st.act.days[k] = []);
+        const same = (a: Task, b: Task) => a.t === b.t && a.w === b.w && a.a === b.a;
+        from.forEach((x) => { if (!L.some((y) => same(x, y))) L.push({ w: x.w, t: x.t, a: x.a, d: false }); });
+      });
+    }
+  }
+  const cut = addD(td, -KEEP_DAYS);
+  for (const k of Object.keys(st.act.days)) if (k < cut) delete st.act.days[k];
+  return st;
+}
+
+/** 日付の範囲の行動を、「いつ・どのくらい・何を」が同じものごとにまとめた実行率(最初に出てきた順) */
+export function actsOf(st: Note, ds: string[]): ActStat[] {
+  const m = new Map<string, ActStat>();
+  ds.forEach((k) => (st.act.days[k] || []).forEach((x) => {
+    const w = x.w.trim(), am = x.a.trim(), t = x.t.trim();
+    const key = w + "\u0001" + am + "\u0001" + t;
+    const a = m.get(key) || { w, a: am, t, n: 0, d: 0 };
+    a.n++; if (x.d) a.d++;
+    m.set(key, a);
+  }));
+  return [...m.values()];
+}
+
+/** 今日より後(今日を含む)で、今の4週間の中の日に、行動が入っている日の数(途中で始めるときに、新しい4週間に残る) */
+export function futureDays(st: Note, td: string = today()) {
+  return allDates(st, td).filter((k) => k >= td && (st.act.days[k] || []).length).length;
+}
+/** 今の4週間に行動が1つでも入っているか */
+export function hasActions(st: Note, td: string = today()) { return progOf(st, allDates(st, td)).t > 0; }
+
+export const rate = (d: number, n: number) => (n ? Math.round(d / n * 100) : 0);
 
 export function rel(ms: number) {
   if (!ms) return "記録なし";
