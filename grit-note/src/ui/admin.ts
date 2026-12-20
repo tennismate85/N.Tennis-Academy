@@ -7,7 +7,7 @@ import { type Invite, type NoteChange, type PassCfg, type Profile, inviteUrl } f
 import { esc } from "../lib/esc";
 import { type Note, allDates, blank, isStale, lab, makeDemo, norm, progOf, rel, summaryOf, today, weekOf, daysOf } from "../lib/note";
 import { checkPass, makePass } from "../lib/passcode";
-import { type Ctx, type Head, type Screen, ADMIN_LINE, copyText, eye, fmtDate, lim } from "./common";
+import { type Ctx, type Head, type Screen, ADMIN_LINE, copyText, eye, fmtDate, histHtml, lim } from "./common";
 
 interface Row { id: string; st: Note; u: number; name: string; status: Profile["status"] | null; t0: ReturnType<typeof progOf>; t4: ReturnType<typeof progOf> }
 
@@ -190,7 +190,7 @@ export function adminScreen(ctx: Ctx): Screen {
       });
       h += '<details class="day" data-k="adm-' + w + '"' + (open["adm-" + w] ? " open" : "") + ' style="margin-top:8px"><summary><span>第' + (w + 1) + "週 " + esc(wo.t || "") + '</span><span class="empty">' + wp.r + "%(" + wp.d + "/" + wp.t + ')</span></summary><div class="in">' + (wo.g ? '<p class="ro">' + esc(wo.g) + "</p>" : "") + (body || '<p class="empty">この週の行動はまだありません。</p>') + "</div></details>";
     }
-    return h + "</section>";
+    return h + "</section>" + histHtml(ac.hist, open);
   }
 
   // ---------- 招待・受講者管理 ----------

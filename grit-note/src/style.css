@@ -110,3 +110,7 @@ a{color:var(--accent)}
 body.mock header::before{content:"開発用モック:データはこのブラウザにだけ保存されます";display:block;font-size:12px;font-weight:700;background:var(--ball);color:#14232b;border-radius:4px;padding:2px 8px;margin-bottom:6px}
 .guard[hidden]{display:none}
 .demo-box{border:2px dashed var(--accent)}
+.hist .hw{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.hist .hw small{flex-basis:100%;color:var(--muted)}
+.done-card{border:2px solid var(--accent);border-radius:10px;padding:14px;margin:12px 0;background:var(--soft)}
+.done-card b{font-size:17px}

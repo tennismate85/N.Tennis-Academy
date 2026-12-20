@@ -4,12 +4,18 @@
  */
 
 export interface Task { w: string; t: string; a: string; d: boolean }
+/** 終わった4週間の記録(「次の4週間を始める」で残す)。n は行動の数、d は完了した数 */
+export interface Hist {
+  start: string; end: string; month: string;
+  weeks: { t: string; g: string; n: number; d: number }[];
+  n: number; d: number;
+}
 export interface Note {
   v: number;
   goal: { name: string; wish: string; deadline: string; scene: string; why: string; decl: string; date: string };
   road: { period: string; result: string; f: { s: string; a: string[] }[] };
   ign: { happy: string[]; fun: string[]; frus: string[]; sad: string[]; vow: string[] };
-  act: { start: string; month: string; weeks: { t: string; g: string }[]; days: Record<string, Task[]> };
+  act: { start: string; month: string; weeks: { t: string; g: string }[]; days: Record<string, Task[]>; hist?: Hist[] };
 }
 export type IgnKey = keyof Note["ign"];
 export const IGN_KEYS: IgnKey[] = ["happy", "fun", "frus", "sad", "vow"];
@@ -84,6 +90,15 @@ export function norm(o: unknown, td: string = today()): Note {
       n.act.days[k] = L.filter(isObj).map((x) => ({ w: str(x.w), t: str(x.t), a: str(x.a), d: x.d === true }));
     }
   }
+  // これまでの記録(試作版にはない項目。あるときだけ持つ)
+  if (Array.isArray(act.hist)) {
+    const num = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+    const H = act.hist.filter((h: unknown) => isObj(h) && okd(h.start) && okd(h.end)).map((h: Record<string, any>): Hist => ({
+      start: h.start, end: h.end, month: str(h.month), n: num(h.n), d: Math.min(num(h.d), num(h.n)),
+      weeks: (Array.isArray(h.weeks) ? h.weeks : []).filter(isObj).slice(0, 4).map((w: Record<string, any>) => ({ t: str(w.t), g: str(w.g), n: num(w.n), d: Math.min(num(w.d), num(w.n)) })),
+    }));
+    if (H.length) n.act.hist = H;
+  }
   return n;
 }
 
@@ -117,6 +132,39 @@ export function curWeek(st: Note, td: string = today()) {
   const n = Math.floor(diff(startOf(st, td), td) / 7);
   return Math.max(0, Math.min(3, n));
 }
+
+/** 4週間(28日)が終わったか */
+export function periodEnded(st: Note, td: string = today()) { return diff(startOf(st, td), td) >= 28; }
+
+const HIST_MAX = 60;        // 記録は最大60期間(約5年)
+const KEEP_DAYS = 400;      // 毎日の行動の細かい記録は、約1年分だけ残す(1人あたりの保存容量の上限のため)
+
+/**
+ * 今の4週間を「これまでの記録」に残し、今日から次の4週間を始める。
+ * 記録に残すのは、開始日から昨日まで(4週間が終わっていれば4週間分)。
+ * 今日以降の日に入れてあった行動は消さずに、新しい4週間に引き継ぐ。
+ */
+export function startNext(st: Note, td: string = today()): Note {
+  const s = startOf(st, td);
+  const ds = allDates(st, td).filter((k) => k < td);
+  if (ds.length) {
+    const p = progOf(st, ds);
+    const weeks = st.act.weeks.slice(0, 4).map((w, i) => {
+      const wp = progOf(st, weekOf(st, i, td).filter((k) => k < td));
+      return { t: w.t, g: w.g, n: wp.t, d: wp.d };
+    });
+    const h: Hist = { start: s, end: ds[ds.length - 1], month: st.act.month, weeks, n: p.t, d: p.d };
+    st.act.hist = [...(st.act.hist || []), h].slice(-HIST_MAX);
+  }
+  st.act.start = td;
+  st.act.month = "";
+  st.act.weeks = [{ t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }, { t: "", g: "" }];
+  const cut = addD(td, -KEEP_DAYS);
+  for (const k of Object.keys(st.act.days)) if (k < cut) delete st.act.days[k];
+  return st;
+}
+
+export const rate = (d: number, n: number) => (n ? Math.round(d / n * 100) : 0);
 
 export function rel(ms: number) {
   if (!ms) return "記録なし";
