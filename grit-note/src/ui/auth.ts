@@ -50,6 +50,7 @@ export function loginScreen(ctx: Ctx, notice = ""): Screen {
           ? '<section class="demo-box"><h2>見本の画面です</h2><p class="lead">実際のサーバーにはつながっていません。入力した内容は、このブラウザの中にだけ保存されます。下のボタンから試せます。</p>' +
             '<div class="row2"><button class="btn" data-a="demo-join">受講者として登録してみる</button><button class="small" data-a="demo-student">見本の受講者でログイン</button><button class="small" data-a="demo-coach">コーチでログイン</button></div>' +
             '<p class="empty" style="margin:8px 0 0">コーチの2段階認証のコードは 000000 です。</p>' +
+            '<p class="empty" style="margin:4px 0 0">見本の受講者は、4週間が終わったところです。「T 行動」から「次の4週間を始める」と「これまでの記録」を試せます。</p>' +
             '<div class="row2"><button class="small" data-a="demo-reset">見本データを最初に戻す</button></div></section>'
           : "") +
         '<p class="empty foot"><a href="./privacy.html">プライバシーポリシー</a> ・ <a href="./terms.html">利用規約</a></p>';
