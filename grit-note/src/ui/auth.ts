@@ -222,12 +222,12 @@ export function joinScreen(ctx: Ctx, token: string): Screen {
 }
 
 // ---------- パスワードの再設定(メールのリンクから) ----------
-export function resetScreen(ctx: Ctx): Screen {
+export function resetScreen(ctx: Ctx, bad = false): Screen {
   let note = "", busy = false;
   return {
     head: noHead,
     render() {
-      if (!ctx.session) return brand("パスワードの再設定") + '<p class="msg err" role="alert">再設定用のリンクが正しくないか、期限が切れています。もう一度、再設定メールを送ってください。</p><div class="row2"><button class="small" data-a="done">ログイン画面へ</button></div></section>';
+      if (bad || !ctx.session) return brand("パスワードの再設定") + '<p class="msg err" role="alert">再設定用のリンクが正しくないか、期限が切れています。もう一度、再設定メールを送ってください。</p><div class="row2"><button class="small" data-a="done">ログイン画面へ</button></div></section>';
       return brand("新しいパスワード") + '<form data-form="reset" novalidate><label for="rp">新しいパスワード(8文字以上)</label><input id="rp" name="p1" type="password" autocomplete="new-password">' +
         '<label for="rp2">もう一度入力</label><input id="rp2" name="p2" type="password" autocomplete="new-password">' +
         '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + '>変更する</button></div></form><p class="msg err" role="alert">' + esc(note) + "</p></section>";

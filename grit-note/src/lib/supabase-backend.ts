@@ -92,6 +92,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       if (error) fail("RESET_FAILED", error);
     },
 
+    async verifyRecovery(tokenHash) {
+      const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      if (error) fail("RECOVERY_LINK", error);
+    },
+
     async updatePassword(password) {
       const { error } = await sb.auth.updateUser({ password });
       if (error) {

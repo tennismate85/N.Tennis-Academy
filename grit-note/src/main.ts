@@ -12,6 +12,7 @@ let cur: Screen | null = null;
 let appUid: string | null = null;        // 受講者ノート/管理画面を表示中のユーザー
 let routeSeq = 0;
 let recovery = new URLSearchParams(location.search).get("recovery") === "1";
+let recoveryBad = false;                 // 再設定メールのリンクを確かめられなかった
 let pendingSoft = false;
 const touched = new Set<string>();
 
@@ -103,7 +104,7 @@ async function route() {
 
   const m = location.hash.match(/^#\/join\/([A-Za-z0-9]{16,128})$/);
   if (m) { appUid = null; show(joinScreen(ctx, m[1])); return; }
-  if (recovery) { appUid = null; show(resetScreen(ctx)); recovery = false; return; }
+  if (recovery) { appUid = null; show(resetScreen(ctx, recoveryBad)); recovery = false; recoveryBad = false; return; }
   if (!s) { appUid = null; ctx.profile = null; show(loginScreen(ctx)); return; }
 
   if (appUid !== s.uid) show(loading);
@@ -177,6 +178,14 @@ async function boot() {
     }
   });
   addEventListener("hashchange", () => route());
+  // パスワード再設定メールのリンク(?type=recovery&token_hash=…)。
+  // 要求したのと別のブラウザ(メールアプリの中、ホーム画面のアプリとSafariなど)で開いても使えるよう、ここで確かめる
+  const qp = new URLSearchParams(location.search), th = qp.get("token_hash");
+  if (th && qp.get("type") === "recovery") {
+    recovery = true;
+    history.replaceState(null, "", location.pathname);   // リンクの中身をアドレス欄・履歴に残さない
+    try { await lim(ctx.api.verifyRecovery(th), 15000); } catch { recoveryBad = true; }
+  }
   await route();
 }
 

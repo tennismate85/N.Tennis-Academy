@@ -49,6 +49,8 @@ export interface Backend {
   signUp(input: SignUpInput): Promise<boolean>;
   requestPasswordReset(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
+  /** 再設定メールのリンク(token_hash)を確かめてログインする。どのブラウザで開いても使える */
+  verifyRecovery(tokenHash: string): Promise<void>;
   /** ログイン中に、今のパスワードを確かめてから変更する。違えば ApiError("WRONG_PASSWORD") */
   changePassword(current: string, next: string): Promise<void>;
 

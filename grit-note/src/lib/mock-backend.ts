@@ -121,6 +121,7 @@ export function createMockBackend(): Backend {
       return false;
     },
     async requestPasswordReset() { await wait(); },
+    async verifyRecovery() { await wait(); throw new ApiError("RECOVERY_LINK"); },
     async updatePassword(pw) { const { u } = me(); const d = read(); d.users.find((x) => x.id === u.id)!.pw = pw; write(d); },
     async changePassword(cur, pw) {
       await wait();
