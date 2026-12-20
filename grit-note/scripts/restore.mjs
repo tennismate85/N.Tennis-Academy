@@ -27,7 +27,7 @@ if (!file) { console.error("使い方: npm run restore -- <バックアップの
 
 const b = JSON.parse(readFileSync(file, "utf8"));
 if (b.kind !== "grit-note-backup" || !Array.isArray(b.profiles) || !Array.isArray(b.notes)) {
-  console.error("GRITノートのバックアップファイルではありません。"); process.exit(1);
+  console.error("GRIT4ステップのバックアップファイルではありません。"); process.exit(1);
 }
 
 const sb = adminClient();

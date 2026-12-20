@@ -132,7 +132,7 @@ export function isStale(ms: number) { return !ms || (Date.now() - ms) / 864e5 >=
 /** 「まとめをコピー」の文章(試作版と同じ) */
 export function summaryOf(st: Note, nm?: string, td: string = today()) {
   const g = st.goal, r = st.road;
-  let t = "【GRITノート】" + (nm || g.name || "") + "\n目標:" + (g.wish || "-") + "\n期限:" + (g.deadline || "-") + "\n宣言:" + (g.decl || "-") + "\n結果目標:" + (r.result || "-") + "\n";
+  let t = "【GRIT4ステップ】" + (nm || g.name || "") + "\n目標:" + (g.wish || "-") + "\n期限:" + (g.deadline || "-") + "\n宣言:" + (g.decl || "-") + "\n結果目標:" + (r.result || "-") + "\n";
   r.f.forEach((x, i) => { if (x.s) t += "達成要因" + (i + 1) + ":" + x.s + "(" + (x.a || []).filter(Boolean).join("/") + ")\n"; });
   const p = progOf(st, allDates(st, td)), pt = progOf(st, [td]);
   return t + "今日の行動:" + pt.d + "/" + pt.t + " 完了\n4週間の実行率:" + p.r + "%(" + p.d + "/" + p.t + ")";
