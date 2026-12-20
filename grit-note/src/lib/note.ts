@@ -5,8 +5,10 @@
 
 export interface Task { w: string; t: string; a: string; d: boolean }
 /** 終わった4週間の記録(「次の4週間を始める」で残す)。n は行動の数、d は完了した数 */
-/** 行動ごとの実行率(行動の名前ごとに、入っていた数 n と完了した数 d) */
-export interface ActStat { t: string; n: number; d: number }
+/** 行動ごとの実行率(いつ w・どのくらい a・何を t が同じ行動ごとに、入っていた数 n と完了した数 d) */
+export interface ActStat { w?: string; a?: string; t: string; n: number; d: number }
+/** 行動を「いつ ・ どのくらい ・ 何を」の順につなげた表記 */
+export const actLabel = (x: { w?: string; a?: string; t: string }) => [x.w, x.a, x.t].map((v) => (v || "").trim()).filter(Boolean).join(" ・ ") || "(名前なし)";
 export interface Hist {
   start: string; end: string; month: string;
   weeks: { t: string; g: string; n: number; d: number; acts?: ActStat[] }[];
@@ -99,7 +101,7 @@ export function norm(o: unknown, td: string = today()): Note {
       start: h.start, end: h.end, month: str(h.month), n: num(h.n), d: Math.min(num(h.d), num(h.n)),
       weeks: (Array.isArray(h.weeks) ? h.weeks : []).filter(isObj).slice(0, 4).map((w: Record<string, any>) => {
         const x: Hist["weeks"][number] = { t: str(w.t), g: str(w.g), n: num(w.n), d: Math.min(num(w.d), num(w.n)) };
-        if (Array.isArray(w.acts)) x.acts = w.acts.filter(isObj).map((a: Record<string, any>) => ({ t: str(a.t), n: num(a.n), d: Math.min(num(a.d), num(a.n)) }));
+        if (Array.isArray(w.acts)) x.acts = w.acts.filter(isObj).map((a: Record<string, any>) => ({ w: str(a.w), a: str(a.a), t: str(a.t), n: num(a.n), d: Math.min(num(a.d), num(a.n)) }));
         return x;
       }),
     }));
@@ -187,14 +189,15 @@ export function startNext(st: Note, td: string = today(), carry = false): Note {
   return st;
 }
 
-/** 日付の範囲の行動を、行動の名前ごとにまとめた実行率(最初に出てきた順) */
+/** 日付の範囲の行動を、「いつ・どのくらい・何を」が同じものごとにまとめた実行率(最初に出てきた順) */
 export function actsOf(st: Note, ds: string[]): ActStat[] {
   const m = new Map<string, ActStat>();
   ds.forEach((k) => (st.act.days[k] || []).forEach((x) => {
-    const t = x.t.trim() || "(名前なし)";
-    const a = m.get(t) || { t, n: 0, d: 0 };
+    const w = x.w.trim(), am = x.a.trim(), t = x.t.trim();
+    const key = w + "\u0001" + am + "\u0001" + t;
+    const a = m.get(key) || { w, a: am, t, n: 0, d: 0 };
     a.n++; if (x.d) a.d++;
-    m.set(t, a);
+    m.set(key, a);
   }));
   return [...m.values()];
 }

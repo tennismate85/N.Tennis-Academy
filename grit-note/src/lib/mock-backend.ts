@@ -58,7 +58,7 @@ function previewNote(): Note {
     const s0 = addD(st.act.start, -28 * (past.length - i));
     const weeks = x.w.map((t, k) => {
       const d = x.d[k][0], n = x.d[k][1], a = Math.ceil(d / 2);
-      return { t, g: "", n, d, acts: [{ t: "ランニング", n: n / 2, d: a }, { t: "サーブ", n: n / 2, d: d - a }] };
+      return { t, g: "", n, d, acts: [{ w: "練習前", a: "30分", t: "ランニング", n: n / 2, d: a }, { w: "練習後", a: "30球", t: "サーブ", n: n / 2, d: d - a }] };
     });
     return { start: s0, end: addD(s0, 27), month: x.month, weeks, n: weeks.reduce((a, w) => a + w.n, 0), d: weeks.reduce((a, w) => a + w.d, 0) };
   });

@@ -119,14 +119,18 @@ describe("振り返りレポート用の、行動ごとの実行率", () => {
     const td = "2026-12-29";
     const st = N.blank(td);
     st.act.start = "2026-12-01";
-    st.act.days["2026-12-01"] = [T("走る", true), T("サーブ", false)];
-    st.act.days["2026-12-02"] = [T("走る", false), T(" サーブ ", true)];
+    const R = (d: boolean, w = "練習前", a = "30分"): N.Task => ({ w, t: "走る", a, d });
+    st.act.days["2026-12-01"] = [R(true), T("サーブ", false)];
+    st.act.days["2026-12-02"] = [R(false), T(" サーブ ", true), R(true, "練習前", "15分")];
     st.act.days["2026-12-08"] = [T("縄跳び", true)];
-    expect(N.actsOf(st, ["2026-12-01", "2026-12-02"])).toEqual([{ t: "走る", n: 2, d: 1 }, { t: "サーブ", n: 2, d: 1 }]);
+    // いつ・どのくらい・何を が同じものをまとめる(どのくらいが違えば別の行動)
+    const want = [{ w: "練習前", a: "30分", t: "走る", n: 2, d: 1 }, { w: "", a: "", t: "サーブ", n: 2, d: 1 }, { w: "練習前", a: "15分", t: "走る", n: 1, d: 1 }];
+    expect(N.actsOf(st, ["2026-12-01", "2026-12-02"])).toEqual(want);
+    expect(want.map(N.actLabel)).toEqual(["練習前 ・ 30分 ・ 走る", "サーブ", "練習前 ・ 15分 ・ 走る"]);
     N.startNext(st, td);
     const w = st.act.hist![0].weeks;
-    expect(w[0].acts).toEqual([{ t: "走る", n: 2, d: 1 }, { t: "サーブ", n: 2, d: 1 }]);
-    expect(w[1].acts).toEqual([{ t: "縄跳び", n: 1, d: 1 }]);
+    expect(w[0].acts).toEqual(want);
+    expect(w[1].acts).toEqual([{ w: "", a: "", t: "縄跳び", n: 1, d: 1 }]);
     expect(w[2].acts).toEqual([]);
     // 保存して読み込み直しても残る
     expect(N.norm(JSON.parse(JSON.stringify(st)), td).act.hist![0].weeks[0].acts).toEqual(w[0].acts);

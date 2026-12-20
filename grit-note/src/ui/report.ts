@@ -3,7 +3,7 @@
  * 受講者のノートとコーチの詳細画面の両方から開く。
  */
 import { esc } from "../lib/esc";
-import { type ActStat, type Note, actsOf, addD, lab, periodEnded, progOf, rate, startOf, weekOf } from "../lib/note";
+import { type ActStat, type Note, actLabel, actsOf, addD, lab, periodEnded, progOf, rate, startOf, weekOf } from "../lib/note";
 import { eye } from "./common";
 
 /** 選べる期:"cur"(今の4週間)か、これまでの記録の番号("0" が第1期) */
@@ -60,13 +60,14 @@ export function reportHtml(name: string, st: Note, td: string, sel: string) {
       "<span><b>" + (w.n ? wr + "%" : "-") + '</b> <span class="empty">(' + w.d + "/" + w.n + ")</span></span></div>" +
       '<p class="lab">テーマ</p><p class="ro">' + (w.t ? esc(w.t) : '<span class="empty">(未入力)</span>') + "</p>" +
       (w.g ? '<p class="lab">行動目標</p><p class="ro">' + esc(w.g).replace(/\n/g, "<br>") + "</p>" : "") +
-      '<p class="lab">行動ごとの実行率</p>';
+      '<p class="lab">行動ごとの実行率 <span class="empty" style="font-weight:400">(いつ ・ どのくらい ・ 何を)</span></p>';
     if (w.acts === null) h += '<p class="empty">この週の行動ごとの記録は、もう残っていません。</p>';
     else if (!w.acts.length) h += '<p class="empty">この週の行動はありません。</p>';
     else {
       h += '<ul class="racts">' + w.acts.map((a) => {
         const ar = rate(a.d, a.n);
-        return '<li><div class="rph"><span>' + esc(a.t) + "</span><span><b>" + ar + '%</b> <span class="empty">(' + a.d + "/" + a.n + ')</span></span></div><div class="bar thin" role="img" aria-label="' + esc(a.t) + " " + ar + '%"><i style="width:' + ar + '%"></i></div></li>';
+        const lb = actLabel(a);
+        return '<li><div class="rph"><span>' + esc(lb) + "</span><span><b>" + ar + '%</b> <span class="empty">(' + a.d + "/" + a.n + ')</span></span></div><div class="bar thin" role="img" aria-label="' + esc(lb) + " " + ar + '%"><i style="width:' + ar + '%"></i></div></li>';
       }).join("") + "</ul>";
     }
     h += "</section>";
