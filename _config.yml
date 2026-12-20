@@ -1,0 +1,5 @@
+# GitHub Pages(Jekyll)の設定
+# grit-note フォルダはアプリ開発用なので、公開サイトには含めない。
+# (試作版 prototype/grit-note.html はテストで使うため、リポジトリからは消さない)
+exclude:
+  - grit-note
