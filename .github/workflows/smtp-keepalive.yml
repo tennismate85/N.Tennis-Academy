@@ -1,0 +1,55 @@
+# GRIT4ステップ:パスワード再設定メールの送信テスト(毎月1回)
+#
+# Brevo の SMTP キーは、90日間使われないと期限切れになる。
+# 毎月1回、テスト用の受講者あてにパスワード再設定メールを送って、キーが使われている状態を保つ。
+# (届いたメールのリンクを押さなければ、パスワードは変わらない)
+#
+# 必要な設定(GitHub の Settings → Secrets and variables → Actions → Repository secrets):
+#   GRIT_SUPABASE_URL       Supabase の Project URL(https://xxxx.supabase.co)
+#   GRIT_SUPABASE_ANON_KEY  Supabase の公開用キー(anon / publishable。Netlify に入れたものと同じ。secret / service_role は使わない)
+#   GRIT_TEST_EMAIL         テスト用の受講者のメールアドレス
+# 3つがそろうまでは、何もせずに終わる。
+name: smtp-keepalive
+
+on:
+  schedule:
+    - cron: "17 1 3 * *"   # 毎月3日 10:17(日本時間)
+  workflow_dispatch:        # Actions の画面の「Run workflow」で、すぐに試せる
+
+permissions:
+  actions: write            # 下の「自動実行を止めさせない」で使う
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: パスワード再設定メールを送る
+        env:
+          URL: ${{ secrets.GRIT_SUPABASE_URL }}
+          KEY: ${{ secrets.GRIT_SUPABASE_ANON_KEY }}
+          EMAIL: ${{ secrets.GRIT_TEST_EMAIL }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ] || [ -z "$EMAIL" ]; then
+            echo "::notice::GRIT_SUPABASE_URL / GRIT_SUPABASE_ANON_KEY / GRIT_TEST_EMAIL が未設定なので、送信しませんでした。"
+            exit 0
+          fi
+          body=$(jq -n --arg e "$EMAIL" '{email: $e}')
+          code=$(curl -sS -o /tmp/res.txt -w '%{http_code}' -X POST "${URL%/}/auth/v1/recover" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" --data "$body")
+          if [ "$code" -ge 200 ] && [ "$code" -lt 300 ]; then
+            echo "送信を依頼しました(HTTP $code)。テスト用のアドレスに再設定メールが届きます。"
+          else
+            # 応答の本文にはメールアドレスが入り得るので、ログには出さない
+            echo "::error::送信できませんでした(HTTP $code)。Supabase の SMTP 設定と、Brevo の SMTP キー(期限切れ)を確かめてください。"
+            exit 1
+          fi
+
+      # 公開リポジトリでは、60日間コミットがないと、GitHub が定期実行を自動で止める。
+      # 実行のたびに「有効にする」を呼んで、止められないようにする。
+      - name: 自動実行を止めさせない
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/smtp-keepalive.yml/enable" || echo "::warning::定期実行を有効にし直せませんでした。"

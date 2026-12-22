@@ -173,6 +173,7 @@ Supabase 標準のメール送信は受講者に届かないので、Brevo(無�
    {{ .SiteURL }}/?type=recovery&token_hash={{ .TokenHash }}
    ```
    Site URL が公開中のアドレスになっていること
+5. Brevo の SMTP キーは **90日使われないと期限切れ** になる。`.github/workflows/smtp-keepalive.yml` が毎月3日にテスト用の受講者へ再設定メールを送って、キーを使われた状態に保つ。GitHub の **Settings → Secrets and variables → Actions** に `GRIT_SUPABASE_URL`・`GRIT_SUPABASE_ANON_KEY`(公開用キー)・`GRIT_TEST_EMAIL` を入れておく。キーそのものの有効期限(作ったときに選んだ期間)が来る前に、新しいキーを作って Supabase に入れ直す
 
 ## パスワードを忘れた受講者がいるとき
 
