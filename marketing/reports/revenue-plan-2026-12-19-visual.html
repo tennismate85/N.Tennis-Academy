@@ -285,7 +285,7 @@ s.append(el('text',{x:x0+10,y:y0+36,'font-size':11,fill:css('--muted')},'← 前
 const M=[[1,1,0,0],[2,3,0,0],[3,6,0,0],[4,8,.4,.1],[5,10,1.2,.3],[6,11,2.2,.6],[7,12,3.2,.8],[8,12,4.5,1.1],[9,12,5.7,1.4],[10,12,6.7,1.7],[11,12,7.6,1.9],[12,12,8.5,2.1]];
 const tot=[44,132,264,356,453,509,564,578,590,601,612,621];
 const x0=60,y0=280,H=240,max=700,bw=50,gap=17;
-[0,100,200,300,400,500,600,700].forEach(v=>{const y=y0-H*v/max;s.append(el('line',{x1:x0,x2:890,y1:y,y2:y,stroke:css('--grid')}));s.append(el('text',{x:x0-6,y:y+4,'text-anchor':'end','font-size':11,fill:css('--muted')},v?v/10+'0万':'0'));});
+[0,100,200,300,400,500,600,700].forEach(v=>{const y=y0-H*v/max;s.append(el('line',{x1:x0,x2:890,y1:y,y2:y,stroke:css('--grid')}));s.append(el('text',{x:x0-6,y:y+4,'text-anchor':'end','font-size':11,fill:css('--muted')},v?v/10+'万':'0'));});
 const ly=y0-H*500/max;s.append(el('line',{x1:x0,x2:890,y1:ly,y2:ly,stroke:css('--warn'),'stroke-dasharray':'6 4','stroke-width':2}));
 s.append(el('text',{x:x0+75,y:ly-6,'text-anchor':'start','font-size':12,'font-weight':700,fill:css('--warn')},'目標 50万円'));
 M.forEach((m,i)=>{const x=x0+12+i*(bw+gap);const base=m[1]*44000,cont=m[2]*5500,sg=tot[i]*1000-base-cont;let y=y0;

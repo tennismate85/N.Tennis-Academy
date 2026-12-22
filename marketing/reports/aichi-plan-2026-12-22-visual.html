@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名古屋・一宮で本気の大人に出会う90日計画(図解)</title>
+<style>
+:root{
+  --bg:#f4f6f3;--card:#fff;--ink:#16242b;--muted:#5a6b70;--line:#d8e0dc;
+  --accent:#1f5d50;--accent-soft:#e2efe9;
+  --logic:#2f6fb0;--logic-soft:#e3eef9;--lateral:#c07a12;--lateral-soft:#fbf0dc;
+  --critical:#b3423a;--critical-soft:#f8e4e2;--prev:#9aa5a8;--grid:#e6ebe8;--purple:#7a5fb0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1a1e;--card:#172429;--ink:#e5eeea;--muted:#9fb2b3;--line:#2b3d43;
+  --accent:#8fd1bd;--accent-soft:#1d3a35;
+  --logic:#7fb2e8;--logic-soft:#1b2e42;--lateral:#e8b25c;--lateral-soft:#3a2e18;
+  --critical:#ec8a80;--critical-soft:#3d2220;--prev:#6c7a7d;--grid:#24363c;--purple:#b49ae6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;line-height:1.7;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:25px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+h2{font-size:19px;margin:42px 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--accent);color:var(--bg);border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+h3{font-size:15px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:720px){.grid3,.grid2{grid-template-columns:1fr}}
+.k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em}
+.big{font-size:22px;font-weight:700;margin:2px 0}
+.note{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+.warnbox{background:var(--critical-soft);border-left:5px solid var(--critical);border-radius:8px;padding:12px 16px;margin-top:12px}
+.okbox{background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:8px;padding:12px 16px;margin-top:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.t-cond{background:color-mix(in srgb,var(--lateral) 20%,transparent);color:var(--lateral)}
+.t-ng{background:color-mix(in srgb,var(--prev) 25%,transparent);color:var(--muted)}
+.t-logic{background:var(--logic-soft);color:var(--logic)}
+.t-lat{background:var(--lateral-soft);color:var(--lateral)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{font-family:inherit}
+.wrap{overflow-x:auto}
+.tl{display:grid;grid-template-columns:128px repeat(13,1fr);gap:3px;font-size:12px;align-items:center;min-width:760px}
+.tl .h{color:var(--muted);text-align:center;font-size:11px}
+.tl .lab{font-weight:600;font-size:12.5px}
+.bar{height:24px;border-radius:5px;color:#fff;font-size:11px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}
+@media (prefers-color-scheme:dark){.bar{color:#0f1a1e}}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.flow .card{flex:1;min-width:180px}
+.flow .ar{align-self:center;color:var(--muted);font-size:20px}
+.cond{display:flex;gap:10px;flex-wrap:wrap}
+.cond .card{flex:1;min-width:200px;text-align:center}
+.cond .ic{font-size:26px}
+</style>
+</head>
+<body>
+<main>
+<h1>名古屋・一宮で「時間もお金もかけている大人」に出会う90日計画</h1>
+<div class="sub">2026-12-22 〜 2027-03-21 / ディレクター+ロジカル・ラテラル・クリティカル / 数字はすべて仮定と手計算の目安。大会情報は検索結果の要約で、元のページは未確認</div>
+
+<!-- 1 -->
+<h2><span class="n">1</span>結論</h2>
+<div class="grid3">
+  <div class="card"><div class="k">誰に</div><div class="big">30〜50代の競技者</div><div class="note">名古屋市・一宮市・稲沢市で、民間のオープン大会・草トーナメント・区や市の大会に何度も出る大人。60代以上は3月の判定まで様子を見る</div></div>
+  <div class="card"><div class="k">何を約束するか</div><div class="big">技術は今のコーチと</div><div class="note">「試合の準備と振り返りを、現役コーチとGRITノートで3か月」。今のコーチの邪魔をしない。効果は約束しない</div></div>
+  <div class="card" style="border-color:var(--critical)"><div class="k" style="color:var(--critical)">目標の見直し</div><div class="big">月13件は届かない</div><div class="note">3人とも同じ結論。90日は<b>相談 累計12〜15件・契約 累計3〜4人</b>に下げる。月50万円は<b>2027年6月 → 9月ごろ</b></div></div>
+</div>
+
+<!-- 2 -->
+<h2><span class="n">2</span>3つのストラテジーで、こう決めた</h2>
+<div class="card">
+<svg viewBox="0 0 900 270" width="100%" role="img" aria-label="ロジカルとラテラルの案をクリティカルが検証し、ディレクターが統合した流れ">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g style="color:var(--muted)" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M255,70 L365,120"/><path d="M255,200 L365,150"/><path d="M570,135 L645,135"/></g>
+  <rect x="10" y="15" width="245" height="105" rx="10" fill="var(--logic-soft)" stroke="var(--logic)"/>
+  <text x="132" y="42" text-anchor="middle" font-weight="700" fill="var(--logic)" font-size="16">ロジカル</text>
+  <text x="132" y="64" text-anchor="middle" fill="var(--ink)" font-size="12">実名の大会・主催者を調査</text>
+  <text x="132" y="83" text-anchor="middle" fill="var(--muted)" font-size="11.5">2市の濃い層 約600〜1,500人(推計)</text>
+  <text x="132" y="101" text-anchor="middle" fill="var(--muted)" font-size="11.5">週4〜5hでは月8.5件が限界</text>
+  <rect x="10" y="150" width="245" height="105" rx="10" fill="var(--lateral-soft)" stroke="var(--lateral)"/>
+  <text x="132" y="177" text-anchor="middle" font-weight="700" fill="var(--lateral)" font-size="16">ラテラル</text>
+  <text x="132" y="199" text-anchor="middle" fill="var(--ink)" font-size="12">会場で営業せず「変わり目」に場を作る</text>
+  <text x="132" y="218" text-anchor="middle" fill="var(--muted)" font-size="11.5">1試合だけの記録体験</text>
+  <text x="132" y="236" text-anchor="middle" fill="var(--muted)" font-size="11.5">一宮モーニング×負けた翌朝の振り返り会</text>
+  <rect x="370" y="65" width="200" height="140" rx="10" fill="var(--critical-soft)" stroke="var(--critical)"/>
+  <text x="470" y="92" text-anchor="middle" font-weight="700" fill="var(--critical)" font-size="16">クリティカル</text>
+  <text x="470" y="115" text-anchor="middle" fill="var(--ink)" font-size="12">月13件は届かない</text>
+  <text x="470" y="136" text-anchor="middle" fill="var(--muted)" font-size="11">知人は一度しか使えない在庫</text>
+  <text x="470" y="154" text-anchor="middle" fill="var(--muted)" font-size="11">ベテラン県大会は参加者減で中止</text>
+  <text x="470" y="172" text-anchor="middle" fill="var(--muted)" font-size="11">規約の運営者名が仮記載のまま</text>
+  <text x="470" y="190" text-anchor="middle" fill="var(--muted)" font-size="11">他コーチ紹介は評判のリスク大</text>
+  <rect x="650" y="65" width="240" height="140" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"/>
+  <text x="770" y="92" text-anchor="middle" font-weight="700" fill="var(--accent)" font-size="16">ディレクターの結論</text>
+  <text x="770" y="117" text-anchor="middle" fill="var(--ink)" font-size="12">骨組みはロジカル、比率 7:3</text>
+  <text x="770" y="138" text-anchor="middle" fill="var(--ink)" font-size="12">最初の3週間は営業しない</text>
+  <text x="770" y="159" text-anchor="middle" fill="var(--ink)" font-size="12">ラテラルから実験を2つ</text>
+  <text x="770" y="180" text-anchor="middle" fill="var(--ink)" font-size="12">他コーチ紹介は90日使わない</text>
+</svg>
+</div>
+
+<!-- 3 -->
+<h2><span class="n">3</span>本気の大人はどこにいるか(名古屋・一宮・稲沢)</h2>
+<div class="grid2">
+<div class="card">
+<svg viewBox="0 0 440 360" width="100%" role="img" aria-label="一宮・稲沢・名古屋の位置関係と接点の例">
+  <rect x="0" y="0" width="440" height="360" rx="10" fill="var(--accent-soft)" opacity=".45"/>
+  <path d="M95,70 L180,150 L300,230" stroke="var(--prev)" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+  <text x="200" y="185" fill="var(--muted)" font-size="11" transform="rotate(33 200 185)">名古屋⇔一宮(同じ会を2か所で)</text>
+  <circle cx="95" cy="70" r="48" fill="var(--lateral)" opacity=".85"/>
+  <text x="95" y="66" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">一宮市</text>
+  <text x="95" y="85" text-anchor="middle" fill="#fff" font-size="11">モーニング文化</text>
+  <circle cx="180" cy="150" r="34" fill="var(--purple)" opacity=".85"/>
+  <text x="180" y="147" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">稲沢市</text>
+  <text x="180" y="164" text-anchor="middle" fill="#fff" font-size="10.5">冬季大会 2/14</text>
+  <circle cx="300" cy="235" r="78" fill="var(--logic)" opacity=".85"/>
+  <text x="300" y="215" text-anchor="middle" fill="#fff" font-weight="700" font-size="18">名古屋市</text>
+  <text x="300" y="236" text-anchor="middle" fill="#fff" font-size="11">区民大会・草トー</text>
+  <text x="300" y="252" text-anchor="middle" fill="#fff" font-size="11">オープンベテラン</text>
+  <text x="300" y="268" text-anchor="middle" fill="#fff" font-size="11">東山公園テニスセンター</text>
+  <text x="12" y="345" fill="var(--muted)" font-size="11">位置関係はイメージ(縮尺は正確ではありません)</text>
+</svg>
+</div>
+<table>
+<tr><th>検索で見つかった接点の例</th><th>中身</th></tr>
+<tr><td>名古屋市 西区民大会</td><td>団体戦・1チーム3,500円</td></tr>
+<tr><td>名古屋市 港区ダブルス</td><td>1ペア600円・ペア単位で出る</td></tr>
+<tr><td>名古屋/愛知オープンベテラン</td><td>主催者・参加費・人数は未確認</td></tr>
+<tr><td>東海中日ベテラン</td><td>東海テニス協会の主催</td></tr>
+<tr><td>稲沢市テニス協会 冬季大会</td><td>2027/2/14・参加費2,000円</td></tr>
+<tr><td>愛知県テニス選手権</td><td>参加費6,100円</td></tr>
+<tr><td style="color:var(--critical)">県協会のベテラン県大会</td><td style="color:var(--critical)">参加者減で2023年度から中止</td></tr>
+<tr><td>一宮市の大会・協会</td><td>見つからず → 市に問い合わせ</td></tr>
+</table>
+</div>
+<div class="note" style="margin-top:6px">大会の参加者数はどれも確認できていません。大会結果・名簿の氏名は営業に使いません。会場での案内は主催者の許可を取ってからです。</div>
+
+<!-- 4 -->
+<h2><span class="n">4</span>販路の優先順位と、90日の相談の見込み</h2>
+<div class="card">
+<svg id="chan" viewBox="0 0 900 290" width="100%" role="img" aria-label="販路ごとの相談件数の見込みの幅"></svg>
+<div class="legend"><span><i style="background:var(--logic)"></i>王道(ロジカル)</span><span><i style="background:var(--lateral)"></i>実験(ラテラル)</span><span>棒の幅 = 見込みの下限〜上限</span></div>
+</div>
+<div class="grid2" style="margin-top:12px">
+<table>
+<tr><th>月</th><th class="num">相談</th><th class="num">累計</th><th class="num">契約(累計)</th></tr>
+<tr><td>12月</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>1月</td><td class="num">0〜1</td><td class="num">0〜1</td><td class="num">0</td></tr>
+<tr><td>2月</td><td class="num">4〜5</td><td class="num">4〜6</td><td class="num">1</td></tr>
+<tr class="hl"><td>3月(〜21日)</td><td class="num">6〜8</td><td class="num">12〜14</td><td class="num">3</td></tr>
+</table>
+<div class="card"><div class="k">4〜6月の見込み</div><div class="big">月8〜10件 → 契約 月2〜3人</div><div class="note">紹介2〜3・セミナー2〜3・主催者2〜3・SNS1・その他1。知人は減っていくので、紹介に置き換わる前提です。</div></div>
+</div>
+
+<!-- 5 -->
+<h2><span class="n">5</span>やること・やらないこと</h2>
+<table>
+<tr><th>案</th><th>出どころ</th><th>判断</th><th>メモ</th></tr>
+<tr><td>知人・紹介(サークル講話を含む)</td><td><span class="tag t-logic">ロジカル</span></td><td><span class="tag t-ok">採用 1位</span></td><td>知人は一度しか使えない。案内は1人1回だけ</td></tr>
+<tr><td>無料オンラインセミナー</td><td><span class="tag t-logic">ロジカル</span></td><td><span class="tag t-ok">採用</span></td><td>2月・3月に各1回。申込5人以上が見込めるときだけ</td></tr>
+<tr><td>大会・サークル主催者との提携</td><td><span class="tag t-logic">ロジカル</span></td><td><span class="tag t-cond">条件付き</span></td><td>見返りなしの選手向け勉強会から。90日は2か所まで</td></tr>
+<tr><td>SNS・note(週1回)</td><td><span class="tag t-logic">ロジカル</span></td><td><span class="tag t-cond">条件付き</span></td><td>相談前に確かめてもらう場所。件数は期待しない</td></tr>
+<tr><td>1試合だけの記録体験</td><td><span class="tag t-lat">ラテラル</span></td><td><span class="tag t-cond">実験1</span></td><td>規約を直してから。3人まで。紙・LINEでも書ける</td></tr>
+<tr><td>一宮モーニング×負けた翌朝の振り返り会</td><td><span class="tag t-lat">ラテラル</span></td><td><span class="tag t-cond">実験2</span></td><td>月1回、90日で2回まで。店の許可かレンタルスペース</td></tr>
+<tr><td>ダブルスのペア診断</td><td><span class="tag t-lat">ラテラル</span></td><td><span class="tag t-cond">一部採用</span></td><td>無料PDFとしてnoteで配る</td></tr>
+<tr><td>他コーチからの紹介</td><td><span class="tag t-lat">ラテラル</span></td><td><span class="tag t-ng">90日は不採用</span></td><td>「アカデミーのコーチが他スクールの生徒に近づいた」と見られる</td></tr>
+<tr><td>会場でのチラシ・広告・ミニ草トー など</td><td>両方</td><td><span class="tag t-ng">不採用</span></td><td>時間・評判・公共コートの営利利用のリスク</td></tr>
+</table>
+
+<!-- 6 -->
+<h2><span class="n">6</span>13週間のスケジュール</h2>
+<div class="card wrap"><div class="tl" id="tl"></div>
+<div class="legend"><span><i style="background:#6b7f86"></i>準備・関門</span><span><i style="background:var(--logic)"></i>王道</span><span><i style="background:var(--lateral)"></i>実験</span><span><i style="background:var(--critical)"></i>判定</span></div>
+<div class="note" style="margin-top:6px">合計 約77時間(週平均 約6時間)。関門C(規約の公開)が済むまで、有料の勧誘も申込の受付もしません。</div>
+</div>
+
+<h3>最初の3週間にやること(営業はしない)</h3>
+<div class="grid3">
+<div class="card"><div class="k">① 関門</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px"><li>アカデミーと副業・競業・名乗り方を書面で確認</li><li>専門家2〜3か所に見積もり依頼</li><li>GRITノート規約の運営者名を決める</li></ul></div>
+<div class="card"><div class="k">② 調べる</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px"><li>アカデミー外で試合に出る知人を数える</li><li>1〜3月の大会数・主催者・営業禁止の有無を一覧に</li><li>一宮市のスポーツ課・協会に問い合わせ</li></ul></div>
+<div class="card"><div class="k">③ 聞く(売らない)</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px"><li>大会に出る大人5〜8人に20分ずつ</li><li>月44,000円と聞いた最初の反応</li><li>有料体験と無料相談、どちらが入りやすいか</li></ul></div>
+</div>
+
+<!-- 7 -->
+<h2><span class="n">7</span>やめる基準(2回続けて下回ったら止める)</h2>
+<table>
+<tr><th>販路</th><th>試す量</th><th style="color:var(--critical)">やめる</th><th style="color:var(--accent)">続ける</th></tr>
+<tr><td>知人・紹介</td><td>20人に連絡</td><td>相談3件未満/最初の5件で契約0</td><td>相談5件・契約2人</td></tr>
+<tr><td>主催者提携</td><td>3か所に依頼</td><td>許可0/掲載2回続けて相談0</td><td>許可2か所・掲載1回で相談1件</td></tr>
+<tr><td>セミナー</td><td>2回</td><td>2回続けて申込5人未満</td><td>参加8人以上・相談2件以上</td></tr>
+<tr><td>SNS・note</td><td>週1回×8週</td><td>8週で相談0件</td><td>8週で相談1件</td></tr>
+<tr><td>記録体験</td><td>5人まで</td><td>相談に進んだのが0〜1人</td><td>5人中2人以上が相談</td></tr>
+<tr><td>モーニング会</td><td>2回</td><td>参加6人未満/店からの苦情</td><td>参加6人以上・相談2件以上</td></tr>
+</table>
+<div class="warnbox"><b>関係・評判のトラブルは1回でも止めます。</b>「営業ですか?」と1件でも聞かれたら、その販路を見直します。</div>
+
+<h3>第5週と3月21日の判定</h3>
+<div class="grid2">
+<table>
+<tr><th colspan="2">聞き取り(第5週)</th></tr>
+<tr><td>2人以上「この価格でも検討する」</td><td>計画どおり</td></tr>
+<tr><td>1人だけ</td><td>有料体験・お試しを前倒しで検討</td></tr>
+<tr><td>0人</td><td>開拓を止め、価格の見せ方・対象・入口を見直す</td></tr>
+</table>
+<table>
+<tr><th colspan="2">90日の判定(3/21)</th></tr>
+<tr><td>相談12件以上・契約3人以上</td><td>4月から下の3条件のうち2つを入れる</td></tr>
+<tr><td>相談8〜11件</td><td>範囲を愛知県全域・岐阜県南部へ</td></tr>
+<tr><td>相談8件未満</td><td>有料体験の入口に切り替え、対象を広げる</td></tr>
+<tr><td>相談12件以上でも契約2人以下</td><td>相談の中身・価格の見せ方を見直す</td></tr>
+</table>
+</div>
+
+<!-- 8 -->
+<h2><span class="n">8</span>月50万円はいつ届くか(見直し)</h2>
+<div class="card">
+<svg id="trend" viewBox="0 0 900 330" width="100%" role="img" aria-label="前回の見通しと今回の見直しの月の売上の比較"></svg>
+<div class="legend"><span><i style="background:var(--prev)"></i>前回の見通し(6月に到達)</span><span><i style="background:var(--accent)"></i>今回の見直し(9月に到達)</span><span>┆ 点線 = 50万円</span></div>
+</div>
+<table style="margin-top:12px">
+<tr><th>4月以降の新規契約</th><th>必要な相談/月</th><th>月50万円の到達</th><th class="num">12月の売上</th></tr>
+<tr class="hl"><td>8月から月4人</td><td>13〜16件</td><td>2027年9月ごろ</td><td class="num">約60万円</td></tr>
+<tr><td>月3人で頭打ち</td><td>10〜12件</td><td>2027年中は届かない(2028年夏ごろ)</td><td class="num">約46万円</td></tr>
+<tr><td>月2人で頭打ち</td><td>7〜8件</td><td>届かない(上限 約35万円)</td><td class="num">約30万円</td></tr>
+</table>
+<div class="okbox"><b>名古屋・一宮だけ、週4〜5時間のままなら、当面の到達点は「契約 月2〜3人・在籍6〜9人・月26万〜40万円」です。</b></div>
+
+<h3>月4人にするには、4月から次の3つのうち2つ以上</h3>
+<div class="cond">
+  <div class="card"><div class="ic">⏱</div><b>開拓を週6時間に</b><div class="note">提供の時間を含めると全体で週25時間以上</div></div>
+  <div class="card"><div class="ic">🗾</div><b>範囲を広げる</b><div class="note">オンラインで愛知県全域・岐阜県南部へ</div></div>
+  <div class="card"><div class="ic">🎟</div><b>有料体験を入口に</b><div class="note">60分11,000円。契約したら差し引く</div></div>
+</div>
+
+<!-- 9 -->
+<h2><span class="n">9</span>失敗しそうなパターン</h2>
+<table>
+<tr><th>失敗のパターン</th><th>起きやすさ</th><th>早く気づくサイン</th></tr>
+<tr><td>関門と規約が済まず、1〜3月が準備だけで終わる</td><td>高</td><td>1/10までに専門家が決まらない</td></tr>
+<tr><td>主催者が見つからない・許可が出ない</td><td>高</td><td>2月第1週までに返事が1か所もない</td></tr>
+<tr><td>相談は来るが、価格の壁で契約にならない</td><td>中〜高</td><td>最初の10件で契約1人以下/「高い」と3回以上</td></tr>
+<tr><td>時間が尽きて開拓が止まる</td><td>高</td><td>2週続けて開拓が週3時間未満</td></tr>
+<tr style="background:var(--critical-soft)"><td>「アカデミーのコーチが営業している」と噂になる</td><td>中(起きると致命的)</td><td>「営業ですか?」と1件でも聞かれる</td></tr>
+</table>
+
+<!-- 10 -->
+<h2><span class="n">10</span>教えてほしいこと</h2>
+<div class="grid3">
+<div class="card" style="border-left:5px solid var(--critical)"><div class="k">① 時間</div><b>4月から開拓を週6時間に増やせる?</b><div class="note">提供の時間を含めると全体で週25時間以上</div></div>
+<div class="card" style="border-left:5px solid var(--critical)"><div class="k">② 範囲と入口</div><b>4月から愛知県全域・岐阜県南部へ広げてよい?有料体験(11,000円)を入れてよい?</b></div>
+<div class="card" style="border-left:5px solid var(--critical)"><div class="k">③ 知人と準備</div><b>アカデミー外で試合に出る知人は何人?聞き取りに5〜8人協力してもらえそう?</b><div class="note">アカデミーとの書面確認と、規約の運営者名(個人名か屋号か)も</div></div>
+</div>
+<p class="note" style="margin-top:28px">元の計画書:marketing/reports/aichi-plan-2026-12-22.md / 3人の提案書:aichi-logical・aichi-lateral・aichi-critical(2026-12-22)</p>
+</main>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+
+// channels range bars
+(()=>{const s=document.getElementById('chan');
+const D=[['1 知人・紹介',4,6,'--logic'],['2 セミナー経由',2,3,'--logic'],['3 主催者提携',1,3,'--logic'],['4 記録体験(実験1)',1,2,'--lateral'],['5 モーニング会(実験2)',0,2,'--lateral'],['6 SNS・note',0,1,'--logic']];
+const x0=210,W=600,max=8;
+for(let v=0;v<=max;v++){const x=x0+W*v/max;s.append(el('line',{x1:x,x2:x,y1:0,y2:250,stroke:css('--grid')}));s.append(el('text',{x,y:268,'text-anchor':'middle','font-size':11,fill:css('--muted')},v+'件'));}
+D.forEach((d,i)=>{const y=10+i*40;
+s.append(el('text',{x:0,y:y+20,'font-size':13.5,fill:css('--ink'),'font-weight':600},d[0]));
+const xa=x0+W*d[1]/max,xb=x0+W*d[2]/max;
+s.append(el('rect',{x:xa,y:y+4,width:Math.max(xb-xa,6),height:22,rx:11,fill:css(d[3])}));
+s.append(el('text',{x:xb+10,y:y+20,'font-size':13,'font-weight':700,fill:css('--ink')},d[1]+'〜'+d[2]+'件'));});
+s.append(el('text',{x:x0,y:288,'font-size':12.5,'font-weight':700,fill:css('--accent')},'合計 8〜17件 → 目標 12〜15件 → 成約率 約25% → 契約 3〜4人'));})();
+
+// timeline
+(()=>{const t=document.getElementById('tl');const wk=['12/22','12/29','1/5','1/12','1/19','1/26','2/2','2/9','2/16','2/23','3/2','3/9','3/16'];
+t.innerHTML='<div></div>'+wk.map((w,i)=>`<div class="h">${i+1}<br>${w}</div>`).join('');
+const rows=[
+['関門・規約',[[1,5,'アカデミー確認・見積・規約修正','#6b7f86'],[5,6,'関門C','#6b7f86']]],
+['調べる・聞く',[[1,3,'知人・主催者の特定','#6b7f86'],[3,5,'売らない聞き取り','#6b7f86'],[5,6,'判定','--critical']]],
+['知人・紹介',[[6,14,'1回だけ案内 → 相談 → 紹介','--logic']]],
+['主催者提携',[[4,5,'提案','--logic'],[7,14,'勉強会・告知(2か所まで)','--logic']]],
+['セミナー',[[8,9,'第1回','--logic'],[12,13,'第2回','--logic']]],
+['SNS・note',[[4,14,'週1回(ペア診断PDF)','--logic']]],
+['記録体験',[[5,11,'実験1(3人まで)','--lateral']]],
+['モーニング会',[[7,8,'1回目','--lateral'],[11,12,'2回目','--lateral']]],
+['判定',[[10,11,'中間','--critical'],[13,14,'90日判定','--critical']]]];
+rows.forEach(([lab,bars])=>{t.insertAdjacentHTML('beforeend',`<div class="lab">${lab}</div>`);let col=2;
+bars.forEach(([a,b,txt,c])=>{const s=a+1,e=b+1;if(s>col)t.insertAdjacentHTML('beforeend',`<div style="grid-column:${col}/${s}"></div>`);
+const color=c.startsWith('--')?css(c):c;t.insertAdjacentHTML('beforeend',`<div class="bar" title="${txt}" style="grid-column:${s}/${e};background:${color}">${txt}</div>`);col=e;});
+if(col<15)t.insertAdjacentHTML('beforeend',`<div style="grid-column:${col}/15"></div>`);});})();
+
+// trend comparison
+(()=>{const s=document.getElementById('trend');
+const prev=[44,132,264,356,453,509,564,578,590,601,612,621];
+const now=[0,44,132,220,312,365,416,471,525,579,591,602];
+const x0=60,y0=280,H=240,max=700,step=68;
+[0,100,200,300,400,500,600,700].forEach(v=>{const y=y0-H*v/max;s.append(el('line',{x1:x0,x2:890,y1:y,y2:y,stroke:css('--grid')}));s.append(el('text',{x:x0-6,y:y+4,'text-anchor':'end','font-size':11,fill:css('--muted')},v?v/10+'万':'0'));});
+const ly=y0-H*500/max;s.append(el('line',{x1:x0,x2:890,y1:ly,y2:ly,stroke:css('--critical'),'stroke-dasharray':'6 4','stroke-width':2}));
+s.append(el('text',{x:x0+8,y:ly-6,'font-size':12,'font-weight':700,fill:css('--critical')},'50万円'));
+const X=i=>x0+40+i*step;
+const path=(arr)=>arr.map((v,i)=>(i?'L':'M')+X(i)+','+(y0-H*v/max)).join(' ');
+s.append(el('path',{d:path(prev),fill:'none',stroke:css('--prev'),'stroke-width':3,'stroke-dasharray':'2 0'}));
+s.append(el('path',{d:path(now),fill:'none',stroke:css('--accent'),'stroke-width':4}));
+prev.forEach((v,i)=>s.append(el('circle',{cx:X(i),cy:y0-H*v/max,r:4,fill:css('--prev')})));
+now.forEach((v,i)=>{s.append(el('circle',{cx:X(i),cy:y0-H*v/max,r:5,fill:css('--accent')}));
+s.append(el('text',{x:X(i),y:y0+18,'text-anchor':'middle','font-size':12,fill:css('--muted')},(i+1)+'月'));
+if(i>=1)s.append(el('text',{x:X(i),y:y0-H*v/max+18,'text-anchor':'middle','font-size':11,'font-weight':700,fill:css('--accent')},(v/10).toFixed(1).replace('.0','')));});
+const mark=(i,arr,label,col,dy)=>{const x=X(i),y=y0-H*arr[i]/max;s.append(el('text',{x,y:y+dy,'text-anchor':'middle','font-size':12,'font-weight':700,fill:col},label));};
+mark(5,prev,'前回 6月に到達',css('--muted'),-12);
+mark(8,now,'今回 9月に到達 ★',css('--accent'),-14);
+s.append(el('text',{x:890,y:14,'text-anchor':'end','font-size':11,fill:css('--muted')},'(2027年・税込・万円)'));})();
+</script>
+</body>
+</html>
