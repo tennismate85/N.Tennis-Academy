@@ -15,7 +15,7 @@ async function load(edition: string) {
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe("版の切り替え", () => {
-  it("設定がなければテニス版", async () => {
+  it("設定がなければアスリート版", async () => {
     const { E, N } = await load("");
     expect(E.BIZ).toBe(false);
     expect(E.MEMBER).toBe("受講者");

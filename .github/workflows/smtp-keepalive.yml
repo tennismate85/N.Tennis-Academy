@@ -8,7 +8,8 @@
 #   GRIT_SUPABASE_URL       Supabase の Project URL(https://xxxx.supabase.co)
 #   GRIT_SUPABASE_ANON_KEY  Supabase の公開用キー(anon / publishable。Netlify に入れたものと同じ。secret / service_role は使わない)
 #   GRIT_TEST_EMAIL         テスト用の受講者のメールアドレス
-# 3つがそろうまでは、何もせずに終わる。
+# ビジネス版は別の Supabase プロジェクトなので、GRIT_BIZ_SUPABASE_URL / GRIT_BIZ_SUPABASE_ANON_KEY / GRIT_BIZ_TEST_EMAIL に入れる。
+# 3つがそろうまでは、その版は何もせずに終わる。
 name: smtp-keepalive
 
 on:
@@ -24,15 +25,19 @@ jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false      # 片方の版が失敗しても、もう片方は送る
+      matrix:
+        prefix: [GRIT, GRIT_BIZ]   # アスリート版, ビジネス版
     steps:
       - name: パスワード再設定メールを送る
         env:
-          URL: ${{ secrets.GRIT_SUPABASE_URL }}
-          KEY: ${{ secrets.GRIT_SUPABASE_ANON_KEY }}
-          EMAIL: ${{ secrets.GRIT_TEST_EMAIL }}
+          URL: ${{ secrets[format('{0}_SUPABASE_URL', matrix.prefix)] }}
+          KEY: ${{ secrets[format('{0}_SUPABASE_ANON_KEY', matrix.prefix)] }}
+          EMAIL: ${{ secrets[format('{0}_TEST_EMAIL', matrix.prefix)] }}
         run: |
           if [ -z "$URL" ] || [ -z "$KEY" ] || [ -z "$EMAIL" ]; then
-            echo "::notice::GRIT_SUPABASE_URL / GRIT_SUPABASE_ANON_KEY / GRIT_TEST_EMAIL が未設定なので、送信しませんでした。"
+            echo "::notice::${{ matrix.prefix }}_SUPABASE_URL / _SUPABASE_ANON_KEY / _TEST_EMAIL が未設定なので、送信しませんでした。"
             exit 0
           fi
           body=$(jq -n --arg e "$EMAIL" '{email: $e}')

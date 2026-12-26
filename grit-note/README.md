@@ -60,9 +60,9 @@ npm run dev:mock      # http://localhost:5173
 
 ## ビジネス版(GRIT4ステップ for Business)
 
-同じコードから、ビジネスパーソン向けの版も作れます。環境変数 `VITE_EDITION=business` を付けてビルドすると切り替わります(付けなければテニス版)。
+同じコードから、ビジネスパーソン向けの版も作れます。環境変数 `VITE_EDITION=business` を付けてビルドすると切り替わります(付けなければアスリート版)。
 
-| 項目 | テニス版 | ビジネス版 |
+| 項目 | アスリート版 | ビジネス版 |
 | --- | --- | --- |
 | 例文・見本データ | 試合・練習 | 商談・企画・始業前の時間など |
 | 利用者の呼び方 | 受講者 | メンバー |
@@ -70,7 +70,7 @@ npm run dev:mock      # http://localhost:5173
 | まとめて追加 | 「毎日」が先 | 「平日だけ」が先 |
 | 色 | 緑 | 紺(パソコンでは少し広い幅) |
 
-4ステップの進め方・実行率の計算・保存・権限(RLS)は共通です。文言は `src/lib/edition.ts` の `ed(テニス版, ビジネス版)`、見本データは `src/lib/samples.ts`、規約・アイコン・manifest は `public-business/` にあります。
+4ステップの進め方・実行率の計算・保存・権限(RLS)は共通です。文言は `src/lib/edition.ts` の `ed(アスリート版, ビジネス版)`、見本データは `src/lib/samples.ts`、規約・アイコン・manifest は `public-business/` にあります。
 
 ```bash
 npm run dev:business:mock      # Supabase なしで画面を試す(ログイン方法は上の表と同じ)
@@ -80,10 +80,22 @@ npm run build:business         # 本番用 → dist-business
 
 公開するとき:
 
-1. **テニス版とは別の Supabase プロジェクト**を作り、下の「本番の準備」と同じ手順で設定する。同じプロジェクトを使うと、管理画面にテニスの受講者とメンバーが混ざって表示されます
-2. 手元で本番用にビルドするときは、接続先を `.env.business.local` に書く(`.env` しかないと、テニス版の接続先が使われます)
+1. **アスリート版とは別の Supabase プロジェクト**を作り、下の「本番の準備」と同じ手順で設定する。同じプロジェクトを使うと、管理画面にテニスの受講者とメンバーが混ざって表示されます
+2. 手元で本番用にビルドするときは、接続先を `.env.business.local` に書く(`.env` のアスリート版と同じ接続先のままだと、ビルドが止まります)
 3. Vercel などでは、同じリポジトリからもう1つプロジェクトを作り、環境変数に `VITE_EDITION=business` と、新しい `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` を入れる。ビルドコマンドは `npm run build` のままでよい
 4. `public-business/privacy.html` と `terms.html` の `[ ]` の中を埋め、専門家の確認を受けてから「雛形です」の行を消す
+5. パスワード再設定メールの維持(`smtp-keepalive.yml`)も使うなら、GitHub の Secrets に `GRIT_BIZ_SUPABASE_URL`・`GRIT_BIZ_SUPABASE_ANON_KEY`・`GRIT_BIZ_TEST_EMAIL` を入れる
+
+### 2つの版の分け方
+
+| | アスリート版 | ビジネス版 |
+| --- | --- | --- |
+| データベース・アカウント | 今の Supabase プロジェクト | 新しい Supabase プロジェクト |
+| 公開 URL・管理画面・招待リンク | 今の URL | 新しい URL |
+| コーチのログイン | 今のアカウント | ビジネス版で作り直す(同じメールアドレスも使える。2段階認証は別に登録) |
+| バックアップ | それぞれの URL と鍵で別々に取る | 同左 |
+
+コードだけは共通なので、アプリの修正は1回で両方に入ります。
 
 ## 本番の準備
 
@@ -169,7 +181,7 @@ service_role key を使うので、**コーチの手元のパソコンでだけ*
 export SUPABASE_URL=https://xxxx.supabase.co
 export SUPABASE_SERVICE_ROLE_KEY=eyJ...      # Project Settings → API の service_role key
 
-npm run backup                                # backups/grit-backup-日付.json に全員分を保存
+npm run backup                                # backups/grit-backup-プロジェクトID-日付.json に全員分を保存
 npm run backup -- --out /path/to/folder       # 保存先を指定
 ```
 
@@ -186,7 +198,8 @@ npm run restore -- backups/grit-backup-XXXX.json --apply --recreate-users     # 
 
 - 作り直した受講者は、元の同意日時・保護者情報・利用停止の状態も戻ります。パスワードは戻せないので「パスワードを忘れた方」から決め直してもらいます。
 - コーチは `create-coach` で作り直し、2段階認証とパスコードを設定し直します。招待リンクは戻しません。
-- **復元を一度試すには**、無料プランで作れる2つ目のプロジェクトを練習用に作り、マイグレーションを流してから、そちらの URL と鍵で `--apply --recreate-users` を実行するのが安全です。
+- **復元を一度試すには**、無料プランで作れる2つ目のプロジェクトを練習用に作り、マイグレーションを流してから、そちらの URL と鍵で `--apply --recreate-users --other-project` を実行するのが安全です。
+- バックアップ元と違うプロジェクトには、`--other-project` を付けないと戻せません(アスリート版とビジネス版の取り違えを防ぐため)。
 
 ## パスワード再設定メール(Brevo の SMTP)
 

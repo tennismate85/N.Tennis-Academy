@@ -31,6 +31,14 @@ if (b.kind !== "grit-note-backup" || !Array.isArray(b.profiles) || !Array.isArra
 }
 
 const sb = adminClient();
+// アスリート版の記録をビジネス版に戻す(またはその逆の)取り違えを防ぐ
+const dest = new URL(process.env.SUPABASE_URL).host;
+if (b.source !== dest) {
+  console.log(`注意: バックアップ元(${b.source})と、戻す先(${dest})が違うプロジェクトです。`);
+  if (apply && !args.includes("--other-project")) {
+    console.error("止めました。別のプロジェクトに戻してよいときだけ、--other-project を付けてください。"); process.exit(1);
+  }
+}
 const users = await listAuthUsers(sb);
 const byEmail = new Map(users.filter((u) => u.email).map((u) => [u.email.toLowerCase(), u.id]));
 const noteOf = new Map(b.notes.map((n) => [n.user_id, n]));

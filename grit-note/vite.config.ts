@@ -28,7 +28,7 @@ function business(): Plugin {
       handler(html) {
         for (const [from, to] of BUSINESS_HTML) {
           const next = html.replace(from, to);
-          // index.html を直したときに、テニス版の文言が残ったまま公開しないよう、見つからなければ止める
+          // index.html を直したときに、アスリート版の文言が残ったまま公開しないよう、見つからなければ止める
           if (next === html) throw new Error("ビジネス版への差し替え先が index.html に見つかりません: " + from);
           html = next;
         }
@@ -77,8 +77,20 @@ function csp(supabaseUrl: string): Plugin {
   };
 }
 
+/** ビジネス版が、.env に書いたアスリート版のデータベースにつながるのを防ぐ */
+function assertSeparate(mode: string, url: string) {
+  for (const f of [".env", ".env.local"]) {
+    if (!url || !existsSync(f)) continue;
+    const m = readFileSync(f, "utf8").match(/^\s*VITE_SUPABASE_URL\s*=\s*["']?([^"'\s#]+)/m);
+    if (m && m[1].replace(/\/+$/, "") === url.replace(/\/+$/, "")) {
+      throw new Error(`ビジネス版の接続先が、${f} のアスリート版と同じです。.env.${mode}.local に、ビジネス版の VITE_SUPABASE_URL と VITE_SUPABASE_ANON_KEY を書いてください。`);
+    }
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
+  if (env.VITE_EDITION === "business" && env.VITE_MOCK !== "1") assertSeparate(mode, env.VITE_SUPABASE_URL || "");
   return {
     base: "./",
     plugins: [

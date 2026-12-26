@@ -40,7 +40,8 @@ const backup = {
 
 mkdirSync(dir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 13);
-const file = join(dir, `grit-backup-${stamp}.json`);
+// アスリート版とビジネス版のファイルを見分けられるよう、プロジェクトのID(URL の先頭)を名前に入れる
+const file = join(dir, `grit-backup-${backup.source.split(".")[0]}-${stamp}.json`);
 writeFileSync(file, JSON.stringify(backup, null, 1), { mode: 0o600 });
 try { chmodSync(file, 0o600); } catch { /* Windows では無視 */ }
 

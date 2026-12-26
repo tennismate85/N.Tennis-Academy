@@ -4,7 +4,7 @@
  * 4ステップの進め方・計算・保存・権限は共通で、違うのは文言・例文・色・登録時の年齢確認だけ。
  */
 export const BIZ = import.meta.env.VITE_EDITION === "business";
-/** 版によって違う文言を選ぶ(1つ目:テニス版、2つ目:ビジネス版) */
+/** 版によって違う文言を選ぶ(1つ目:アスリート版、2つ目:ビジネス版) */
 export const ed = <T>(tennis: T, business: T): T => (BIZ ? business : tennis);
 export const APP_NAME = ed("GRIT4ステップ", "GRIT4ステップ for Business");
 /** 利用する人の呼び方 */
