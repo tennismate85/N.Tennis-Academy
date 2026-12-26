@@ -123,3 +123,9 @@ body.mock header::before{content:"開発用モック:データはこのブラウ
 .racts li{padding:8px 0;border-top:1px solid var(--line)}
 .racts li:first-child{border-top:0;padding-top:2px}
 .racts .bar{margin-top:4px}
+/* ---------- ビジネス版の色と幅(vite.config.ts が <html data-edition="business"> を付ける) ---------- */
+:root[data-edition="business"]{--bg:#f3f5f8;--ink:#172033;--muted:#4c5870;--line:#d3d9e4;--accent:#234a86;--ball:#f2b950;--soft:#e6ecf6}
+@media (prefers-color-scheme:dark){:root[data-edition="business"]:not([data-theme="light"]){--bg:#10151f;--ink:#e7ebf3;--muted:#a1acc0;--card:#19202d;--line:#2e384a;--accent:#9fbdf0;--on-accent:#10151f;--soft:#222c3e}}
+:root[data-edition="business"][data-theme="dark"]{--bg:#10151f;--ink:#e7ebf3;--muted:#a1acc0;--card:#19202d;--line:#2e384a;--accent:#9fbdf0;--on-accent:#10151f;--soft:#222c3e}
+@media (min-width:900px){:root[data-edition="business"] main{max-width:720px}}
+h1 small{font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}

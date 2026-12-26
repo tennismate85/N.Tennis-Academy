@@ -1,4 +1,5 @@
 import type { Backend, Profile, Session } from "../lib/api";
+import { MEMBER, ed } from "../lib/edition";
 import { esc } from "../lib/esc";
 import { type Hist, lab, rate } from "../lib/note";
 
@@ -47,7 +48,7 @@ export interface Ctx {
 
 /** 丸いマーク(コードで描き、文字を中央に置く SVG) */
 export function eye(l: string, t: string) {
-  return '<div class="eye"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#d7e84a" stroke="#14232b" stroke-width="2"/><text x="14" y="19.4" text-anchor="middle" font-size="15" fill="#14232b">' + esc(l) + "</text></svg><span>" + esc(t) + "</span></div>";
+  return '<div class="eye"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="' + ed("#d7e84a", "#f2b950") + '" stroke="#14232b" stroke-width="2"/><text x="14" y="19.4" text-anchor="middle" font-size="15" fill="#14232b">' + esc(l) + "</text></svg><span>" + esc(t) + "</span></div>";
 }
 
 export function lim<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -75,8 +76,8 @@ export function fmtDate(isoStr: string | null | undefined, withTime = false) {
   return withTime ? s + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : s;
 }
 
-export const PRIVACY_LINE = "記録はあなたとコーチだけが見られます。他の受講者には表示されません。";
-export const ADMIN_LINE = "管理画面:閲覧専用です。受講者の記録は変更できません。";
+export const PRIVACY_LINE = "記録はあなたとコーチだけが見られます。他の" + MEMBER + "には表示されません。";
+export const ADMIN_LINE = "管理画面:閲覧専用です。" + MEMBER + "の記録は変更できません。";
 
 /**
  * 「これまでの記録」:終わった4週間ごとの実行率。受講者のノートとコーチの詳細画面で同じ表示にする。

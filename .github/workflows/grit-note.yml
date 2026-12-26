@@ -36,3 +36,5 @@ jobs:
         env:
           PGURL: postgres://postgres:postgres@localhost:5432/postgres
       - run: npm run build
+      - name: ビジネス版のビルド
+        run: npm run build:business

@@ -3,6 +3,9 @@
  * 実行率・今日の完了数・週と日付の計算は試作版と一致させること(tests/note.test.ts で確認)。
  */
 
+import { APP_NAME } from "./edition";
+import { SAMPLES, type Samples } from "./samples";
+
 export interface Task { w: string; t: string; a: string; d: boolean }
 /** 終わった4週間の記録(「次の4週間を始める」で残す)。n は行動の数、d は完了した数 */
 /** 行動ごとの実行率(いつ w・どのくらい a・何を t が同じ行動ごとに、入っていた数 n と完了した数 d) */
@@ -225,32 +228,31 @@ export function isStale(ms: number) { return !ms || (Date.now() - ms) / 864e5 >=
 /** 「まとめをコピー」の文章(試作版と同じ) */
 export function summaryOf(st: Note, nm?: string, td: string = today()) {
   const g = st.goal, r = st.road;
-  let t = "【GRIT4ステップ】" + (nm || g.name || "") + "\n目標:" + (g.wish || "-") + "\n期限:" + (g.deadline || "-") + "\n宣言:" + (g.decl || "-") + "\n結果目標:" + (r.result || "-") + "\n";
+  let t = "【" + APP_NAME + "】" + (nm || g.name || "") + "\n目標:" + (g.wish || "-") + "\n期限:" + (g.deadline || "-") + "\n宣言:" + (g.decl || "-") + "\n結果目標:" + (r.result || "-") + "\n";
   r.f.forEach((x, i) => { if (x.s) t += "達成要因" + (i + 1) + ":" + x.s + "(" + (x.a || []).filter(Boolean).join("/") + ")\n"; });
   const p = progOf(st, allDates(st, td)), pt = progOf(st, [td]);
   return t + "今日の行動:" + pt.d + "/" + pt.t + " 完了\n4週間の実行率:" + p.r + "%(" + p.d + "/" + p.t + ")";
 }
 
 /** 管理画面の「デモデータ(10人)で試す」用の架空データ(試作版と同じ)。保存はしない。 */
-export function makeDemo(td: string = today()) {
+export function makeDemo(td: string = today(), x: Samples["demo"] = SAMPLES.demo) {
   const names = ["青木 蓮", "伊藤 美咲", "上田 大和", "遠藤 結衣", "小川 陽斗", "加藤 紗良", "木村 悠真", "佐々木 莉子", "白石 駿", "高橋 大地"];
-  const wishes = ["全国大会に出場する", "県大会でベスト8に入る", "サーブを一番の武器にする", "ダブルスで県大会に出る", "ジュニアランキングを50位以内にする", "試合で緊張しても自分らしく戦える", "県No.1選手になる", "地区大会で優勝する", "強豪校でテニスを続ける", "フォアハンドで点を取れる選手になる"];
   const rates = [.9, .8, .7, .6, .5, .4, .3, .2, .1, 0], ago = [.04, .2, 1, 1.5, 2, 3, 5, 9, 12, 20], off = [-21, -18, -16, -14, -12, -10, -8, -6, -4, -2];
   const all: Record<string, { st: Note; u: number }> = {}, nm: Record<string, string> = {};
   names.forEach((n, i) => {
-    const st = blank(td), id = "demo" + (i + 1), w = wishes[i];
-    st.goal = { name: n, wish: w, deadline: "中学3年生までに", scene: "目標を達成して、仲間と喜んでいる。", why: "テニスが好きで、もっと強くなりたいから。", decl: "私は、中学3年生までに、" + w + "。", date: addD(td, off[i]) };
+    const st = blank(td), id = "demo" + (i + 1), w = x.wishes[i];
+    st.goal = { name: n, wish: w, deadline: x.deadline, scene: x.scene, why: x.why, decl: "私は、" + x.deadline + "、" + w + "。", date: addD(td, off[i]) };
     st.road.period = "1年"; st.road.result = "1年間で、" + w + "。";
-    st.road.f = [{ s: "最後まで戦い抜く体力がある状態", a: ["平日週3回、練習前に30分ランニングする", "平日週2回、練習前に縄跳びを15分する"] }, { s: "試合で緊張しても自分らしく打てる状態", a: ["試合前のルーティンを毎回行う", ""] }, { s: "サーブの安定感がある状態", a: ["練習後にサーブを30球打つ", ""] }];
-    st.ign = { happy: ["成長できる。", "応援してくれる人がいる。"], fun: ["強い選手と試合をするのが楽しい。"], frus: ["試合に負けたとき。"], sad: ["緊張で実力が出せなかったとき。"], vow: ["だから、私は試合前に深呼吸をする。", "だから、私は毎日トレーニングを続ける。"] };
-    st.act.start = addD(td, off[i]); st.act.month = "体力・体幹トレーニングを習慣にする";
-    st.act.weeks = [{ t: "習慣づくり", g: "平日の練習前にトレーニング" }, { t: "回数を増やす", g: "ランニングを週3回にする" }, { t: "質を上げる", g: "フォームを意識する" }, { t: "振り返り", g: "1か月の成果を確認する" }];
+    st.road.f = x.f.map((f) => ({ s: f.s, a: [...f.a] }));
+    st.ign = { happy: [...x.happy], fun: [...x.fun], frus: [...x.frus], sad: [...x.sad], vow: [...x.vow] };
+    st.act.start = addD(td, off[i]); st.act.month = x.month;
+    st.act.weeks = x.weeks.map((k) => ({ ...k }));
     let seed = (i + 1) * 7919;
     const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
     allDates(st, td).forEach((k) => {
       const dow = P(k).getDay(); if (dow === 0 || dow === 6) return;
       const past = k <= td;
-      st.act.days[k] = [{ w: "練習前", t: "ランニング", a: "30分", d: past && rnd() < rates[i] }, { w: "練習前", t: "縄跳び", a: "15分", d: past && rnd() < rates[i] }];
+      st.act.days[k] = x.acts.map((a) => ({ ...a, d: past && rnd() < rates[i] }));
     });
     all[id] = { st, u: Date.now() - ago[i] * 864e5 }; nm[id] = n;
   });

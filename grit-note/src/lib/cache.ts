@@ -2,7 +2,9 @@
  * 端末のローカル保存は「ログイン中のユーザーIDごとの一時キャッシュ」だけに使う。
  * キーにユーザーIDを含め、ログアウト時にすべて消す(共用端末で前の人の記録が見えないように)。
  */
-const PREFIX = "grit-note-v1:";
+import { BIZ, ed } from "./edition";
+
+const PREFIX = ed("grit-note-v1:", "grit-biz-v1:");
 export interface Cached { data: unknown; t: number; pending: boolean }
 
 export function readCache(uid: string): Cached | null {
@@ -37,7 +39,7 @@ export function clearAllCaches() {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && (k.startsWith(PREFIX) || k.startsWith("grit-note-v1"))) keys.push(k);
+      if (k && (k.startsWith(PREFIX) || (!BIZ && k.startsWith("grit-note-v1")))) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));
     sessionStorage.clear();

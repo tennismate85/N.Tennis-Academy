@@ -3,6 +3,7 @@
  * 受講者の招待と管理(利用停止・再開・削除)を追加している。
  * 受講者が入力した文字列は、すべて esc() を通して表示する。
  */
+import { MEMBER, SEND_BY, ed } from "../lib/edition";
 import { type Invite, type NoteChange, type PassCfg, type Profile, inviteUrl } from "../lib/api";
 import { esc } from "../lib/esc";
 import { type Note, allDates, blank, isStale, lab, makeDemo, norm, progOf, rel, summaryOf, today, weekOf, daysOf } from "../lib/note";
@@ -55,7 +56,7 @@ export function adminScreen(ctx: Ctx): Screen {
       PROF = Object.fromEntries(profs.map((p) => [p.id, p]));
       adminErr = "";
     } catch {
-      adminErr = "受講者の記録を読み込めませんでした。通信を確認してください。";
+      adminErr = MEMBER + "の記録を読み込めませんでした。通信を確認してください。";
     }
     ctx.softRender();
   }
@@ -147,19 +148,19 @@ export function adminScreen(ctx: Ctx): Screen {
   }
 
   function subTabs() {
-    return '<div class="weeks" role="group" aria-label="管理画面の切り替え"><button data-a="sub" data-s="list" aria-pressed="' + (sub === "list") + '">受講者の記録</button><button data-a="sub" data-s="manage" aria-pressed="' + (sub === "manage") + '">招待・受講者管理</button></div>';
+    return '<div class="weeks" role="group" aria-label="管理画面の切り替え"><button data-a="sub" data-s="list" aria-pressed="' + (sub === "list") + '">' + MEMBER + 'の記録</button><button data-a="sub" data-s="manage" aria-pressed="' + (sub === "manage") + '">招待・' + MEMBER + '管理</button></div>';
   }
 
   function viewList() {
     const rs = rows();
     const todayN = rs.filter((r) => r.t0.d > 0).length, staleN = rs.filter((r) => isStale(r.u)).length;
     rs.sort((a, b) => sortBy === "old" ? a.u - b.u : sortBy === "low" ? (a.t4.r - b.t4.r) || (a.u - b.u) : b.u - a.u);
-    let h = subTabs() + '<section>' + eye("C", "Coach view") + '<h2>管理画面</h2><p class="lead">受講者の記録を一覧で確認できます。閲覧のみで、内容は変更できません。</p>' +
-      (DEMO ? '<p class="msg demo" role="status">デモ表示中:見本の架空データです。実際の受講者の記録ではありません。保存もされません。</p>' : "") +
+    let h = subTabs() + '<section>' + eye("C", "Coach view") + '<h2>管理画面</h2><p class="lead">' + MEMBER + 'の記録を一覧で確認できます。閲覧のみで、内容は変更できません。</p>' +
+      (DEMO ? '<p class="msg demo" role="status">デモ表示中:見本の架空データです。実際の' + MEMBER + 'の記録ではありません。保存もされません。</p>' : "") +
       (adminErr ? '<p class="msg err" role="alert">' + esc(adminErr) + "</p>" : "") +
-      '<div class="stats"><div class="stat"><b>' + rs.length + '</b><span>受講者</span></div><div class="stat"><b>' + todayN + '</b><span>今日行動した人</span></div><div class="stat"><b>' + staleN + "</b><span>7日以上更新なし</span></div></div>" +
+      '<div class="stats"><div class="stat"><b>' + rs.length + '</b><span>' + MEMBER + '</span></div><div class="stat"><b>' + todayN + '</b><span>今日行動した人</span></div><div class="stat"><b>' + staleN + "</b><span>7日以上更新なし</span></div></div>" +
       '<div class="weeks" role="group" aria-label="並べ替え"><button data-a="sort" data-s="new" aria-pressed="' + (sortBy === "new") + '">更新が新しい順</button><button data-a="sort" data-s="old" aria-pressed="' + (sortBy === "old") + '">更新が古い順</button><button data-a="sort" data-s="low" aria-pressed="' + (sortBy === "low") + '">実行率が低い順</button></div>';
-    if (!rs.length) h += '<p class="empty">まだ登録した受講者はいません。「招待・受講者管理」から招待リンクを発行して、受講者に送ってください。</p>';
+    if (!rs.length) h += '<p class="empty">まだ登録した' + MEMBER + 'はいません。「招待・' + MEMBER + '管理」から招待リンクを発行して、' + MEMBER + 'に送ってください。</p>';
     rs.forEach((r) => {
       const st = isStale(r.u), dc = r.st.goal.decl || r.st.goal.wish || "";
       h += '<button class="pc' + (st ? " stale" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><b>' + esc(r.name) + (r.status === "suspended" ? '<span class="tagline">利用停止中</span>' : "") + '</b><span class="d">' + esc(dc || "宣言はまだありません") + '</span><span class="m">今日 ' + r.t0.d + "/" + r.t0.t + " ・ 4週間の実行率 " + r.t4.r + "% ・ 最終更新 " + rel(r.u) + (st ? " ・ 7日以上更新なし" : "") + '</span><span class="bar"><i style="width:' + r.t4.r + '%"></i></span></button>';
@@ -175,7 +176,7 @@ export function adminScreen(ctx: Ctx): Screen {
   function viewDetail(id: string) {
     const r = rows().find((x) => x.id === id)!;
     const st = r.st, g = st.goal, rd = st.road, ig = st.ign, ac = st.act, td = today();
-    let h = '<div class="row2" style="margin:0 0 6px"><button class="small" data-a="back">← 受講者一覧にもどる</button><button class="small" data-a="acopy">まとめをコピー</button></div><p class="msg" role="status">' + (DEMO ? "デモ表示中:見本の架空データです。 " : "") + esc(msg) + "</p>" +
+    let h = '<div class="row2" style="margin:0 0 6px"><button class="small" data-a="back">← ' + MEMBER + '一覧にもどる</button><button class="small" data-a="acopy">まとめをコピー</button></div><p class="msg" role="status">' + (DEMO ? "デモ表示中:見本の架空データです。 " : "") + esc(msg) + "</p>" +
       "<section><h2>" + esc(r.name) + (r.status === "suspended" ? '<span class="tagline">利用停止中</span>' : "") + '</h2><p class="lead">最終更新 ' + rel(r.u) + " ・ 今日 " + r.t0.d + "/" + r.t0.t + " ・ 4週間の実行率 " + r.t4.r + "%(" + r.t4.d + "/" + r.t4.t + ')</p><div class="bar"><i style="width:' + r.t4.r + '%"></i></div></section>';
     h += "<section>" + eye("G", "Step 1 · Goal") + rf("お名前(本人が入力)", g.name) + rf("心から挑戦したい、実現したいこと", g.wish) + rf("いつまでに", g.deadline) + rf("実現したときの状態", g.scene) + rf("なぜ挑戦したいか", g.why) + rf("宣言文", g.decl) + rf("宣言日", g.date) + "</section>";
     h += "<section>" + eye("R", "Step 2 · Roadmap") + rf("期間", rd.period) + rf("結果目標", rd.result);
@@ -203,8 +204,8 @@ export function adminScreen(ctx: Ctx): Screen {
   }
   function viewManage() {
     let h = subTabs() + (manageMsg ? '<p class="msg" role="status">' + esc(manageMsg) + "</p>" : "");
-    h += '<section>' + eye("C", "Invite") + '<h2>受講者を招待する</h2><p class="lead">招待リンクを発行して、LINEなどで受講者(ジュニアは保護者)に送ります。リンクは1人1回だけ使え、期限が過ぎると使えません。</p>' +
-      '<label for="inv-memo">メモ(受講者の名前など。コーチだけが見ます)</label><input id="inv-memo" maxlength="100" placeholder="例:山田 太郎(中2)">' +
+    h += '<section>' + eye("C", "Invite") + '<h2>' + MEMBER + 'を招待する</h2><p class="lead">招待リンクを発行して、' + SEND_BY + 'で' + MEMBER + ed("(ジュニアは保護者)", "") + 'に送ります。リンクは1人1回だけ使え、期限が過ぎると使えません。</p>' +
+      '<label for="inv-memo">メモ(' + MEMBER + 'の名前など。コーチだけが見ます)</label><input id="inv-memo" maxlength="100" placeholder="' + ed("例:山田 太郎(中2)", "例:山田 太郎(営業部)") + '">' +
       '<label for="inv-days">有効期限</label><select id="inv-days"><option value="1">1日</option><option value="3">3日</option><option value="7" selected>7日</option><option value="14">14日</option><option value="30">30日</option></select>' +
       '<div class="row2"><button class="btn" data-a="inv-new">招待リンクを発行</button></div>';
     if (newInv) {
@@ -223,8 +224,8 @@ export function adminScreen(ctx: Ctx): Screen {
     h += "</section>";
 
     const ps = Object.values(PROF).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-    h += '<section><h2>受講者の管理</h2><p class="lead">利用停止中の受講者は、ノートを開けなくなります(記録は残ります)。削除すると、ノートとアカウントが完全に消え、元に戻せません。</p>';
-    if (!ps.length) h += '<p class="empty">まだ登録した受講者はいません。</p>';
+    h += '<section><h2>' + MEMBER + 'の管理</h2><p class="lead">利用停止中の' + MEMBER + 'は、ノートを開けなくなります(記録は残ります)。削除すると、ノートとアカウントが完全に消え、元に戻せません。</p>';
+    if (!ps.length) h += '<p class="empty">まだ登録した' + MEMBER + 'はいません。</p>';
     else h += '<ul class="plist">' + ps.map((p) => {
       const nm = p.display_name || (ALL[p.id] && ALL[p.id].st.goal.name) || "名前未入力";
       const btns = confirmDel === p.id
@@ -248,7 +249,7 @@ export function adminScreen(ctx: Ctx): Screen {
       '<label for="pw1">パスコード</label><input id="pw1" type="password" data-pw="1" autocomplete="new-password">' +
       '<label for="pw2">もう一度入力</label><input id="pw2" type="password" data-pw="2" autocomplete="new-password">' +
       '<div class="row2"><button class="btn" data-a="pwset">設定して開く</button></div><p class="msg" role="status">' + esc(pwNote) + "</p></section>";
-    return h + '<p class="lead">パスコードを入力すると、受講者の記録を見られます。</p>' +
+    return h + '<p class="lead">パスコードを入力すると、' + MEMBER + 'の記録を見られます。</p>' +
       '<label for="pw1">パスコード</label><input id="pw1" type="password" data-pw="1" autocomplete="current-password">' +
       '<div class="row2"><button class="btn" data-a="pwok">開く</button></div><p class="msg" role="status">' + esc(pwNote) + "</p></section>";
   }
@@ -359,7 +360,7 @@ export function adminScreen(ctx: Ctx): Screen {
           const u = document.getElementById("inv-url") as HTMLInputElement | null; if (u) { u.focus(); u.select(); }
         }).catch(() => { manageMsg = "招待リンクを発行できませんでした。通信を確認して、もう一度お試しください。"; ctx.render(); });
       }
-      else if (a === "inv-copy") { if (newInv) { manageMsg = copyText(newInv.url) ? "リンクをコピーしました。LINEなどに貼り付けて送れます。" : "コピーできませんでした。リンクを長押ししてコピーしてください。"; ctx.render(); } }
+      else if (a === "inv-copy") { if (newInv) { manageMsg = copyText(newInv.url) ? "リンクをコピーしました。" + SEND_BY + "に貼り付けて送れます。" : "コピーできませんでした。リンクを長押ししてコピーしてください。"; ctx.render(); } }
       else if (a === "inv-revoke") act(() => api.revokeInvite(b.dataset.id!), "招待リンクを取り消しました。", "取り消せませんでした。");
       else if (a === "stu-status") {
         const s = b.dataset.s as Profile["status"];
@@ -367,7 +368,7 @@ export function adminScreen(ctx: Ctx): Screen {
       }
       else if (a === "stu-del") { confirmDel = b.dataset.id!; ctx.render(); }
       else if (a === "stu-cancel") { confirmDel = null; ctx.render(); }
-      else if (a === "stu-del2") { b.setAttribute("disabled", ""); const did = b.dataset.id!; act(() => api.deleteStudent(did).then(() => { delete ALL[did]; }), "受講者を削除しました。", "削除できませんでした。"); }
+      else if (a === "stu-del2") { b.setAttribute("disabled", ""); const did = b.dataset.id!; act(() => api.deleteStudent(did).then(() => { delete ALL[did]; }), MEMBER + "を削除しました。", "削除できませんでした。"); }
       else return;
       return true;
     },

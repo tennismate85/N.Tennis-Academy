@@ -2,6 +2,9 @@ node_modules
 dist
 .env
 .env.local
+.env.*.local
 *.log
 dist-demo
+dist-business
+dist-business-demo
 backups

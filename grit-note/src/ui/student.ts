@@ -10,6 +10,7 @@ import { readCache, writeCache } from "../lib/cache";
 import {
   type IgnKey, type Note, allDates, blank, curWeek, futureDays, hasActions, hasContent, lab, norm, P, periodEnded, progOf, startNext, summaryOf, today, weekOf,
 } from "../lib/note";
+import { SEND_BY, ed } from "../lib/edition";
 import { ApiError } from "../lib/api";
 import { defaultPeriod, reportHtml } from "./report";
 import { type Ctx, type Head, type Screen, PRIVACY_LINE, copyText, eye, histHtml, lim } from "./common";
@@ -137,10 +138,10 @@ export function studentScreen(ctx: Ctx): Screen {
   function viewGoal() {
     return '<section>' + eye("G", "Step 1 · Goal") + '<h2>ステップ1:目標宣言</h2><p class="lead">願いを、言葉にして宣言する。心から挑戦したいことを書こう。</p>' +
       f("goal.name", "お名前", "例:山田 太郎") +
-      f("goal.wish", "① 心から挑戦したい、実現したいこと", "例:全国大会出場!まずは県No.1になる!", "ta") +
-      f("goal.deadline", "② いつまでに実現する?(年月、または年齢)", "例:中学3年生までに") +
-      f("goal.scene", "③ 実現したとき、どんな状態?(情景が浮かぶように)", "例:全国の強い選手と戦えて、楽しんでいる", "ta") +
-      f("goal.why", "④ なぜ、それに挑戦したい?", "例:テニスが好き。好きなことで1番になりたい", "ta") +
+      f("goal.wish", "① 心から挑戦したい、実現したいこと", ed("例:全国大会出場!まずは県No.1になる!", "例:新規事業を立ち上げて、事業責任者になる!"), "ta") +
+      f("goal.deadline", "② いつまでに実現する?(年月、または年齢)", ed("例:中学3年生までに", "例:2年後の3月までに、35歳までに")) +
+      f("goal.scene", "③ 実現したとき、どんな状態?(情景が浮かぶように)", ed("例:全国の強い選手と戦えて、楽しんでいる", "例:立ち上げた事業が黒字になり、チームで乾杯している"), "ta") +
+      f("goal.why", "④ なぜ、それに挑戦したい?", ed("例:テニスが好き。好きなことで1番になりたい", "例:自分のアイデアで、お客様の困りごとを解決したい"), "ta") +
       f("goal.decl", "⑤ 宣言文(①②をつなげて)", "私は、〇〇までに、〇〇を実現する。", "ta") +
       f("goal.date", "⑥ 宣言日", "", "date") + "</section>" +
       '<div class="card"><h2>共有・リセット</h2><p class="lead">いまの内容と今日までの実行状況を、コーチに送る用の文章にまとめます。</p><div class="row2"><button class="small" data-a="copy">まとめをコピー</button><button class="small" data-a="reset">すべて消す</button></div><p class="msg" role="status">' + esc(msg) + "</p></div>" +
@@ -178,12 +179,12 @@ export function studentScreen(ctx: Ctx): Screen {
     let h = '<section>' + eye("R", "Step 2 · Roadmap") + '<h2>ステップ2:ロードマップ</h2><p class="lead">願いを、行動までの道筋に落とす。結果目標 → 達成要因 → 行動目標。</p>' +
       '<p class="lab">① 生涯の目標(ステップ1から)</p><p class="ro">' + (esc(S.goal.wish) || "ステップ1で入力すると表示されます") + "</p>" +
       f("road.period", "② 期間", "例:1年") +
-      f("road.result", "③ 結果目標(数字や状態で測れるように)", "例:1年間で、県No.1選手になる", "ta") + "</section>";
+      f("road.result", "③ 結果目標(数字や状態で測れるように)", ed("例:1年間で、県No.1選手になる", "例:1年間で、新規契約を24件獲得する"), "ta") + "</section>";
     S.road.f.forEach((_x, i) => {
       h += "<section><h2>達成要因 " + (i + 1) + "</h2>" +
-        f("road.f." + i + ".s", "目指す状態(〇〇できている状態)", "例:最後まで戦い抜く体力がある状態") +
-        f("road.f." + i + ".a.0", "行動目標1(何を、どのくらい)", "例:平日週3回、練習前に30分ランニング") +
-        f("road.f." + i + ".a.1", "行動目標2", "例:平日週2回、練習前に縄跳び15分") + "</section>";
+        f("road.f." + i + ".s", "目指す状態(〇〇できている状態)", ed("例:最後まで戦い抜く体力がある状態", "例:初対面の相手にも、自信を持って提案できる状態")) +
+        f("road.f." + i + ".a.0", "行動目標1(何を、どのくらい)", ed("例:平日週3回、練習前に30分ランニング", "例:平日毎朝、始業前に15分、商談の準備をする")) +
+        f("road.f." + i + ".a.1", "行動目標2", ed("例:平日週2回、練習前に縄跳び15分", "例:週2回、見込みのお客様に5件連絡する")) + "</section>";
     });
     return h;
   }
@@ -198,17 +199,17 @@ export function studentScreen(ctx: Ctx): Screen {
   function viewIgn() {
     return '<section>' + eye("I", "Step 3 · Ignite") + '<h2>ステップ3:モチベーション</h2><p class="lead">悔しさ・悲しさは、成長するためのエネルギー。喜びも悔しさも書き出して、行動の力に変えよう。いくつでも追加できます。</p><p class="note"><b>感情の各項目(嬉しい・楽しい・悔しい・悲しい)は、最低5個は書き出しましょう。</b></p>' +
       '<p class="lab">結果目標(ステップ2から)</p><p class="ro">' + (esc(S.road.result) || "ステップ2で入力すると表示されます") + "</p>" +
-      il("happy", "【嬉しい】目標に向かう道中、達成したとき", "例:成長できる。応援してくれる人がいる。", 5) +
-      il("fun", "【楽しい】目標に向かう道中、達成したとき", "例:強い選手と試合をするのが楽しい。", 5) +
-      il("frus", "【悔しい・腹が立つ】どんなとき?", "例:試合に負けたとき。", 5) +
-      il("sad", "【悲しい】どんなとき?", "例:緊張で実力が出せなかったとき。", 5) +
+      il("happy", "【嬉しい】目標に向かう道中、達成したとき", ed("例:成長できる。応援してくれる人がいる。", "例:お客様に感謝された。チームで成果を出せた。"), 5) +
+      il("fun", "【楽しい】目標に向かう道中、達成したとき", ed("例:強い選手と試合をするのが楽しい。", "例:難しい課題を、仲間と解決するのが楽しい。"), 5) +
+      il("frus", "【悔しい・腹が立つ】どんなとき?", ed("例:試合に負けたとき。", "例:準備不足で、商談を逃したとき。"), 5) +
+      il("sad", "【悲しい】どんなとき?", ed("例:緊張で実力が出せなかったとき。", "例:会議で、言いたいことを言えなかったとき。"), 5) +
       il("vow", "【宣言】その悔しさ・悲しさを、どんな行動に変える?", "だから、私は〇〇する。") + "</section>";
   }
 
   function taskHtml(k: string, x: { w: string; t: string; a: string; d: boolean }, i: number) {
     return '<div class="task' + (x.d ? " done" : "") + '"><input type="checkbox" data-a="tg" data-d="' + k + '" data-i="' + i + '"' + (x.d ? " checked" : "") + ' aria-label="' + esc(x.t) + ' 完了"><div class="tx">' + esc(x.t) + "<small>" + esc([x.w, x.a].filter(Boolean).join(" / ")) + '</small></div><span class="st" aria-hidden="true">' + (x.d ? "完了" : "未") + '</span><button class="small" data-a="del" data-d="' + k + '" data-i="' + i + '" aria-label="' + esc(x.t) + ' を削除">削除</button></div>';
   }
-  const addRow = (attr: string) => '<div class="addrow" ' + attr + '><input data-f="w" placeholder="いつ(例:18:00 練習前)" aria-label="いつ"><input data-f="a" placeholder="どのくらい(例:15分)" aria-label="どのくらい"><input class="full" data-f="t" placeholder="何を(例:縄跳び)" aria-label="何を"></div>';
+  const addRow = (attr: string) => '<div class="addrow" ' + attr + '><input data-f="w" placeholder="いつ(' + ed("例:18:00 練習前", "例:8:30 始業前") + ')" aria-label="いつ"><input data-f="a" placeholder="どのくらい(例:15分)" aria-label="どのくらい"><input class="full" data-f="t" placeholder="何を(' + ed("例:縄跳び", "例:商談の準備") + ')" aria-label="何を"></div>';
 
   function viewAct() {
     const a = S.act, td = TD();
@@ -218,15 +219,17 @@ export function studentScreen(ctx: Ctx): Screen {
       "<div><b>第" + (wk + 1) + "週の実行率 " + wp.r + '%</b> <span class="empty">(' + wp.d + "/" + wp.t + ')</span><div class="bar" role="img" aria-label="第' + (wk + 1) + "週の実行率 " + wp.r + '%"><i style="width:' + wp.r + '%"></i></div><span class="empty">4週間の合計 ' + ap.r + "%(" + ap.d + "/" + ap.t + ')</span><div class="bar thin" role="img" aria-label="4週間の実行率 ' + ap.r + '%"><i style="width:' + ap.r + '%"></i></div></div>' +
       (periodEnded(S, td) ? '<div class="done-card" role="status"><b>4週間が終わりました。おつかれさまでした!</b><p style="margin:6px 0 0">4週間の実行率は <b>' + ap.r + "%</b>(" + ap.d + "/" + ap.t + ")でした。この4週間は「これまでの記録」に残せます。</p>" + nextBox() + "</div>" : "") +
       '<details class="plan" data-k="plan"' + (open.plan ? " open" : "") + '><summary>月間計画を書く・見る</summary>' +
-      f("act.start", "開始日", "", "date") + f("act.month", "月間目標(1か月で取り組むこと)", "例:まずは体力・体幹トレーニングをする", "ta");
-    for (let i = 0; i < 4; i++) h += f("act.weeks." + i + ".t", "第" + (i + 1) + "週のテーマ(一言で)", "例:練習前トレーニングを習慣にする") + f("act.weeks." + i + ".g", "第" + (i + 1) + "週の行動目標", "例:平日練習前にランニング30分か縄跳び15分", "ta");
+      f("act.start", "開始日", "", "date") + f("act.month", "月間目標(1か月で取り組むこと)", ed("例:まずは体力・体幹トレーニングをする", "例:まずは朝の時間の使い方を整える"), "ta");
+    for (let i = 0; i < 4; i++) h += f("act.weeks." + i + ".t", "第" + (i + 1) + "週のテーマ(一言で)", ed("例:練習前トレーニングを習慣にする", "例:始業前の15分を習慣にする")) + f("act.weeks." + i + ".g", "第" + (i + 1) + "週の行動目標", ed("例:平日練習前にランニング30分か縄跳び15分", "例:平日の始業前に、商談の準備か読書を15分"), "ta");
     if (!periodEnded(S, td)) h += '<p class="lab">次の4週間</p><p class="empty" style="margin:0">4週間の途中でも、今日から新しい4週間を始められます。</p>' + nextBox();
     h += '</details></section><div class="weeks" role="group" aria-label="週の切り替え">';
     for (let j = 0; j < 4; j++) h += '<button data-a="wk" data-w="' + j + '" aria-pressed="' + (j === wk) + '">第' + (j + 1) + "週</button>";
     h += "</div>";
     const wo = a.weeks[wk];
     if (wo.t || wo.g) h += '<div class="card"><b>' + esc(wo.t) + '</b><p class="empty" style="margin:2px 0 0">' + esc(wo.g) + "</p></div>";
-    h += '<div class="card"><b>この週にまとめて追加</b>' + addRow('data-wrow="1"') + '<div class="row2"><button class="small" data-a="addall" data-m="all">毎日に追加</button><button class="small" data-a="addall" data-m="wd">平日(月〜金)だけに追加</button></div></div>';
+    // 仕事の行動は平日が中心なので、ビジネス版では「平日だけ」を先に出す
+    const addAll = '<button class="small" data-a="addall" data-m="all">毎日に追加</button>', addWd = '<button class="small" data-a="addall" data-m="wd">平日(月〜金)だけに追加</button>';
+    h += '<div class="card"><b>この週にまとめて追加</b>' + addRow('data-wrow="1"') + '<div class="row2">' + ed(addAll + addWd, addWd + addAll) + "</div></div>";
     weekOf(S, wk, td).forEach((k, i) => {
       const L = days()[k] || [], p = prog([k]), isT = k === td;
       h += '<details class="day' + (isT ? " today" : "") + '" data-k="' + k + '"' + ((open[k] || (isT && open[k] === undefined)) ? " open" : "") + "><summary><span>" + (i + 1) + "日目 " + lab(k) + (isT ? "(今日)" : "") + '</span><span class="empty">' + p.d + "/" + p.t + '</span></summary><div class="in">' +
@@ -326,7 +329,7 @@ export function studentScreen(ctx: Ctx): Screen {
         const n2 = document.querySelector<HTMLInputElement>('[data-ik="' + k2 + '"]'); if (n2) n2.focus();
       }
       else if (a === "idel") { S.ign[b.dataset.k as IgnKey].splice(+b.dataset.i!, 1); save(); ctx.render(); }
-      else if (a === "copy") { msg = copyText(summaryOf(S)) ? "コピーしました。LINEなどに貼り付けて送れます。" : "コピーできませんでした。"; ctx.render(); }
+      else if (a === "copy") { msg = copyText(summaryOf(S)) ? "コピーしました。" + SEND_BY + "に貼り付けて送れます。" : "コピーできませんでした。"; ctx.render(); }
       else if (a === "reset") { b.dataset.a = "reset2"; b.textContent = "本当に全部消す"; b.classList.add("danger"); }
       else if (a === "reset2") { S = blank(); save(); wk = null; open = {}; msg = "すべて消しました。"; ctx.render(); }
       else if (a === "logout") { ctx.logout(); }

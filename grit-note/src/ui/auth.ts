@@ -1,4 +1,5 @@
 /** ログイン・招待リンクからの登録・パスワード再設定・2段階認証・各種案内の画面 */
+import { BIZ, MEMBER, ed } from "../lib/edition";
 import { ApiError, type InviteState, type MfaEnroll } from "../lib/api";
 import { esc } from "../lib/esc";
 import { type Ctx, type Head, type Screen, eye, lim } from "./common";
@@ -39,7 +40,7 @@ export function loginScreen(ctx: Ctx, notice = ""): Screen {
               '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + '>再設定メールを送る</button><button class="small" type="button" data-a="back">もどる</button></div></form><p class="msg" role="status">' + esc(note) + "</p></section>");
       }
       return brand("ログイン") +
-        '<p class="lead">受講者もコーチも、メールアドレスとパスワードでログインします。</p>' +
+        '<p class="lead">' + MEMBER + 'もコーチも、メールアドレスとパスワードでログインします。</p>' +
         '<form data-form="login" novalidate><label for="le">メールアドレス</label><input id="le" name="email" type="email" autocomplete="username" inputmode="email" required>' +
         '<label for="lp">パスワード</label><input id="lp" name="password" type="password" autocomplete="current-password" required>' +
         '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + ">" + (busy ? "ログイン中…" : "ログイン") + "</button></div></form>" +
@@ -48,9 +49,9 @@ export function loginScreen(ctx: Ctx, notice = ""): Screen {
         '<p class="empty" style="margin-top:12px">アカウントは、コーチから届く招待リンクで作成します。招待リンクがない場合は、コーチに連絡してください。</p></section>' +
         (import.meta.env.VITE_PREVIEW === "1"
           ? '<section class="demo-box"><h2>見本の画面です</h2><p class="lead">実際のサーバーにはつながっていません。入力した内容は、このブラウザの中にだけ保存されます。下のボタンから試せます。</p>' +
-            '<div class="row2"><button class="btn" data-a="demo-join">受講者として登録してみる</button><button class="small" data-a="demo-student">見本の受講者でログイン</button><button class="small" data-a="demo-coach">コーチでログイン</button></div>' +
+            '<div class="row2"><button class="btn" data-a="demo-join">' + MEMBER + 'として登録してみる</button><button class="small" data-a="demo-student">見本の' + MEMBER + 'でログイン</button><button class="small" data-a="demo-coach">コーチでログイン</button></div>' +
             '<p class="empty" style="margin:8px 0 0">コーチの2段階認証のコードは 000000 です。</p>' +
-            '<p class="empty" style="margin:4px 0 0">見本の受講者は、4週間が終わったところです。「T 行動」から「次の4週間を始める」と「これまでの記録」を試せます。</p>' +
+            '<p class="empty" style="margin:4px 0 0">見本の' + MEMBER + 'は、4週間が終わったところです。「T 行動」から「次の4週間を始める」と「これまでの記録」を試せます。</p>' +
             '<div class="row2"><button class="small" data-a="demo-reset">見本データを最初に戻す</button></div></section>'
           : "") +
         '<p class="empty foot"><a href="./privacy.html">プライバシーポリシー</a> ・ <a href="./terms.html">利用規約</a></p>';
@@ -113,7 +114,7 @@ export function loginScreen(ctx: Ctx, notice = ""): Screen {
 // ---------- 招待リンクからの登録 ----------
 export function joinScreen(ctx: Ctx, token: string): Screen {
   let state: InviteState | "loading" | "error" = "loading";
-  let note = "", busy = false, minor: boolean | null = null, done: "confirm" | null = null;
+  let note = "", busy = false, minor: boolean | null = BIZ ? false : null, done: "confirm" | null = null;
   const form: Record<string, string> = {};
 
   (async () => {
@@ -145,27 +146,28 @@ export function joinScreen(ctx: Ctx, token: string): Screen {
         return brand("招待リンクで登録") + '<p class="msg err" role="alert">' + why + "</p><p class=\"lead\">コーチに、新しい招待リンクを発行してもらってください。すでに登録済みの方は、ログインしてください。</p><div class=\"row2\"><button class=\"small\" data-a=\"cancel\">ログイン画面へ</button></div></section>";
       }
       const v = (n: string) => esc(form[n] || "");
-      return brand("GRIT4ステップに登録") +
+      return brand(ed("GRIT4ステップに登録", "アカウントの登録")) +
         '<p class="lead">コーチからの招待で、あなたのノートを作ります。</p>' +
         '<div class="consent"><b>はじめに、読んでください</b><ul>' +
         "<li>あなたが書いた目標・気持ち・毎日の行動の記録は、<b>あなたとコーチだけ</b>が見ます。</li>" +
-        "<li>ほかの受講者には、あなたの名前も記録も<b>見えません</b>。</li>" +
+        "<li>ほかの" + MEMBER + "には、あなたの名前も記録も<b>見えません</b>。</li>" +
         "<li>コーチは記録を読みますが、書き換えることはありません。</li>" +
+        ed("", "<li>会社の機密情報や、お客様・同僚の個人名は<b>書かないでください</b>。「A社」「上司」のように書きましょう。</li>") +
         "<li>やめたくなったら、いつでも退会して、記録を完全に消せます。</li>" +
         '</ul><p class="empty" style="margin:4px 0 0">くわしくは <a href="./privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a> と <a href="./terms.html" target="_blank" rel="noopener">利用規約</a> を読んでください。</p></div>' +
         '<form data-form="join" novalidate>' +
         '<label for="jn">お名前(コーチに表示されます)</label><input id="jn" name="name" maxlength="50" autocomplete="name" placeholder="例:山田 太郎" value="' + v("name") + '">' +
-        '<label for="je">メールアドレス(ジュニアは保護者のメールアドレスでも可)</label><input id="je" name="email" type="email" autocomplete="email" inputmode="email" value="' + v("email") + '">' +
+        '<label for="je">メールアドレス' + ed("(ジュニアは保護者のメールアドレスでも可)", "") + '</label><input id="je" name="email" type="email" autocomplete="email" inputmode="email" value="' + v("email") + '">' +
         '<label for="jp">パスワード(8文字以上)</label><input id="jp" name="password" type="password" autocomplete="new-password" minlength="8">' +
         '<label for="jp2">パスワード(もう一度)</label><input id="jp2" name="password2" type="password" autocomplete="new-password" minlength="8">' +
-        '<fieldset><legend class="lab">年齢</legend>' +
+        (BIZ ? "" : '<fieldset><legend class="lab">年齢</legend>' +
         '<label class="chk"><input type="radio" name="age" value="adult" data-a="age"' + (minor === false ? " checked" : "") + '><span>18歳以上</span></label>' +
         '<label class="chk"><input type="radio" name="age" value="minor" data-a="age"' + (minor === true ? " checked" : "") + "><span>18歳未満</span></label></fieldset>" +
         '<div class="guard"' + (minor ? "" : " hidden") + '><p class="lab" style="margin-top:0">保護者の方へ</p><p class="empty" style="margin:0 0 4px">18歳未満の方は、保護者の同意が必要です。保護者の方が入力してください。</p>' +
           '<label for="jg">保護者の氏名</label><input id="jg" name="gname" maxlength="50" value="' + v("gname") + '">' +
           '<label for="jgc">保護者の連絡先(電話番号またはメールアドレス)</label><input id="jgc" name="gcontact" maxlength="100" value="' + v("gcontact") + '">' +
-          '<label class="chk"><input type="checkbox" name="gconsent"><span>保護者として、上の説明を読み、子どもがGRIT4ステップを使うことに同意します。</span></label></div>' +
-        '<label class="chk"><input type="checkbox" name="consent"><span>上の説明を読み、コーチが自分の記録を見ることに同意します。</span></label>' +
+          '<label class="chk"><input type="checkbox" name="gconsent"><span>保護者として、上の説明を読み、子どもがGRIT4ステップを使うことに同意します。</span></label></div>') +
+        '<label class="chk"><input type="checkbox" name="consent"><span>' + ed("", "私は18歳以上です。") + '上の説明を読み、コーチが自分の記録を見ることに同意します。</span></label>' +
         '<div class="row2"><button class="btn" type="submit"' + (busy ? " disabled" : "") + ">" + (busy ? "登録中…" : "同意して登録する") + "</button></div></form>" +
         '<p class="msg err" id="join-msg" role="alert">' + esc(note) + "</p></section>";
     },
