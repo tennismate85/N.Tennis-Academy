@@ -6,7 +6,7 @@
 export const BIZ = import.meta.env.VITE_EDITION === "business";
 /** 版によって違う文言を選ぶ(1つ目:アスリート版、2つ目:ビジネス版) */
 export const ed = <T>(tennis: T, business: T): T => (BIZ ? business : tennis);
-export const APP_NAME = ed("GRIT4ステップ", "GRIT4ステップ for Business");
+export const APP_NAME = ed("GRIT4ステップ", "GRIT4ステップビジネスコーチ");
 /** 利用する人の呼び方 */
 export const MEMBER = ed("受講者", "メンバー");
 /** まとめや招待リンクを送る手段の例 */

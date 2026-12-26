@@ -11,8 +11,8 @@
     "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo",
     "dev:business": "vite --mode business",
     "dev:business:mock": "vite --mode business-mock",
-    "build:business": "tsc --noEmit && vite build --mode business --outDir dist-business",
-    "build:business:demo": "tsc --noEmit && vite build --mode business-demo --outDir dist-business-demo",
+    "build:business": "tsc --noEmit && vite build --mode business --outDir dist-business-coach",
+    "build:business:demo": "tsc --noEmit && vite build --mode business-demo --outDir dist-business-coach-demo",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/note.test.ts tests/edition.test.ts",
@@ -20,6 +20,7 @@
     "test:all": "vitest run",
     "create-coach": "node scripts/create-coach.mjs",
     "backup": "node scripts/backup.mjs",
+    "backup:business": "node scripts/backup.mjs --business",
     "restore": "node scripts/restore.mjs"
   },
   "dependencies": {

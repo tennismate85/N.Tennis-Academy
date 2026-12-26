@@ -6,6 +6,7 @@
  *   SUPABASE_SERVICE_ROLE_KEY=eyJ... \
  *   npm run backup                      # backups/ に保存
  *   npm run backup -- --out D:/grit      # 保存先を指定
+ *   npm run backup:business             # ビジネス版(ファイル名が grit-business-coach-backup-… になる)
  *
  * できるファイルには、未成年の氏名・感情の記録・保護者の連絡先が入る。
  * パスワードを付けた場所に置き、他人に渡さないこと。GitHub には上げないこと(backups/ は .gitignore 済み)。
@@ -41,7 +42,8 @@ const backup = {
 mkdirSync(dir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 13);
 // アスリート版とビジネス版のファイルを見分けられるよう、プロジェクトのID(URL の先頭)を名前に入れる
-const file = join(dir, `grit-backup-${backup.source.split(".")[0]}-${stamp}.json`);
+const name = args.includes("--business") ? "grit-business-coach" : "grit";
+const file = join(dir, `${name}-backup-${backup.source.split(".")[0]}-${stamp}.json`);
 writeFileSync(file, JSON.stringify(backup, null, 1), { mode: 0o600 });
 try { chmodSync(file, 0o600); } catch { /* Windows では無視 */ }
 

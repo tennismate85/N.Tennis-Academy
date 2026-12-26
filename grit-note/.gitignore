@@ -5,6 +5,6 @@ dist
 .env.*.local
 *.log
 dist-demo
-dist-business
-dist-business-demo
+dist-business-coach
+dist-business-coach-demo
 backups

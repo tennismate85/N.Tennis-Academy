@@ -58,7 +58,7 @@ npm run dev:mock      # http://localhost:5173
 | 受講者でログイン | `student@example.com` / `student123` |
 | コーチでログイン | `coach@example.com` / `coach1234`、2段階認証のコードは `000000` |
 
-## ビジネス版(GRIT4ステップ for Business)
+## ビジネス版(GRIT4ステップビジネスコーチ)
 
 同じコードから、ビジネスパーソン向けの版も作れます。環境変数 `VITE_EDITION=business` を付けてビルドすると切り替わります(付けなければアスリート版)。
 
@@ -70,12 +70,12 @@ npm run dev:mock      # http://localhost:5173
 | まとめて追加 | 「毎日」が先 | 「平日だけ」が先 |
 | 色 | 緑 | 紺(パソコンでは少し広い幅) |
 
-4ステップの進め方・実行率の計算・保存・権限(RLS)は共通です。文言は `src/lib/edition.ts` の `ed(アスリート版, ビジネス版)`、見本データは `src/lib/samples.ts`、規約・アイコン・manifest は `public-business/` にあります。
+4ステップの進め方・実行率の計算・保存・権限(RLS)は共通です。文言は `src/lib/edition.ts` の `ed(アスリート版, ビジネス版)`、見本データは `src/lib/samples.ts`、規約・アイコン・manifest は `public-business-coach/` にあります。
 
 ```bash
 npm run dev:business:mock      # Supabase なしで画面を試す(ログイン方法は上の表と同じ)
-npm run build:business:demo    # 見本の画面 → dist-business-demo
-npm run build:business         # 本番用 → dist-business
+npm run build:business:demo    # 見本の画面 → dist-business-coach-demo
+npm run build:business         # 本番用 → dist-business-coach
 ```
 
 公開するとき:
@@ -83,7 +83,7 @@ npm run build:business         # 本番用 → dist-business
 1. **アスリート版とは別の Supabase プロジェクト**を作り、下の「本番の準備」と同じ手順で設定する。同じプロジェクトを使うと、管理画面にテニスの受講者とメンバーが混ざって表示されます
 2. 手元で本番用にビルドするときは、接続先を `.env.business.local` に書く(`.env` のアスリート版と同じ接続先のままだと、ビルドが止まります)
 3. Vercel などでは、同じリポジトリからもう1つプロジェクトを作り、環境変数に `VITE_EDITION=business` と、新しい `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` を入れる。ビルドコマンドは `npm run build` のままでよい
-4. `public-business/privacy.html` と `terms.html` の `[ ]` の中を埋め、専門家の確認を受けてから「雛形です」の行を消す
+4. `public-business-coach/privacy.html` と `terms.html` の `[ ]` の中を埋め、専門家の確認を受けてから「雛形です」の行を消す
 5. パスワード再設定メールの維持(`smtp-keepalive.yml`)も使うなら、GitHub の Secrets に `GRIT_BIZ_SUPABASE_URL`・`GRIT_BIZ_SUPABASE_ANON_KEY`・`GRIT_BIZ_TEST_EMAIL` を入れる
 
 ### 2つの版の分け方
@@ -183,6 +183,7 @@ export SUPABASE_SERVICE_ROLE_KEY=eyJ...      # Project Settings → API の serv
 
 npm run backup                                # backups/grit-backup-プロジェクトID-日付.json に全員分を保存
 npm run backup -- --out /path/to/folder       # 保存先を指定
+npm run backup:business                       # ビジネス版。grit-business-coach-backup-プロジェクトID-日付.json に保存
 ```
 
 - ファイルには未成年の氏名・感情の記録・保護者の連絡先が入ります。パスワードを付けた場所に保存し、**GitHub には上げない**でください(`backups/` は `.gitignore` 済み)。

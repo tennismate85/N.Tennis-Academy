@@ -29,12 +29,12 @@ describe("版の切り替え", () => {
     const demo = N.makeDemo("2026-12-01");
     expect(Object.keys(demo.all)).toHaveLength(10);
     const text = JSON.stringify([demo, BUSINESS, C.PRIVACY_LINE, C.ADMIN_LINE, N.summaryOf(demo.all.demo1.st)]);
-    expect(text).toContain("GRIT4ステップ for Business");
+    expect(text).toContain("GRIT4ステップビジネスコーチ");
     expect(text).not.toMatch(TENNIS_WORDS);
   });
 
   it("ビジネス版の規約などのファイルに、テニス向けの言葉がない", () => {
-    const dir = join(root, "public-business");
+    const dir = join(root, "public-business-coach");
     for (const f of readdirSync(dir).filter((x) => !x.endsWith(".png"))) {
       expect(readFileSync(join(dir, f), "utf8"), f).not.toMatch(TENNIS_WORDS);
     }

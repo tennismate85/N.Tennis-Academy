@@ -128,4 +128,4 @@ body.mock header::before{content:"開発用モック:データはこのブラウ
 @media (prefers-color-scheme:dark){:root[data-edition="business"]:not([data-theme="light"]){--bg:#10151f;--ink:#e7ebf3;--muted:#a1acc0;--card:#19202d;--line:#2e384a;--accent:#9fbdf0;--on-accent:#10151f;--soft:#222c3e}}
 :root[data-edition="business"][data-theme="dark"]{--bg:#10151f;--ink:#e7ebf3;--muted:#a1acc0;--card:#19202d;--line:#2e384a;--accent:#9fbdf0;--on-accent:#10151f;--soft:#222c3e}
 @media (min-width:900px){:root[data-edition="business"] main{max-width:720px}}
-h1 small{font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+h1 small{display:block;font-size:15px;font-weight:700;line-height:1.4;color:var(--accent);white-space:nowrap}

@@ -4,19 +4,19 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /**
  * ビジネス版(VITE_EDITION=business)の画面の土台とファイル。
- * index.html の題名・説明・色を差し替え、public-business/ のファイルを public/ の同名ファイルに上書きする。
+ * index.html の題名・説明・色を差し替え、public-business-coach/ のファイルを public/ の同名ファイルに上書きする。
  */
 const BUSINESS_HTML: [string | RegExp, string][] = [
   ['<html lang="ja">', '<html lang="ja" data-edition="business">'],
-  ["<title>GRIT4ステップ</title>", "<title>GRIT4ステップ for Business</title>"],
+  ["<title>GRIT4ステップ</title>", "<title>GRIT4ステップビジネスコーチ</title>"],
   [/<meta name="claude:search" content="[^"]*">/, '<meta name="claude:search" content="ビジネスパーソンが目標宣言、ロードマップ、気持ち、4週間の行動スケジュールの4ステップを記入し、毎日の行動をチェックする目標管理ノート。コーチ用の管理画面で全員の進み具合と実行率を一覧できる。紺色を使ったスマホとパソコン向けの画面。">'],
   [/<meta name="description" content="[^"]*">/, '<meta name="description" content="仕事の目標を、毎日の行動に変える。目標宣言、ロードマップ、感情のエネルギー、4週間の行動スケジュールの4ステップで、日々の実行をチェックできる目標管理ノート。">'],
   ['content="#f2f5f1"', 'content="#f3f5f8"'],
   ['content="#0e1a1f"', 'content="#10151f"'],
-  ['apple-mobile-web-app-title" content="GRIT4ステップ"', 'apple-mobile-web-app-title" content="GRIT Business"'],
-  ["<h1>GRIT4ステップ</h1>", "<h1>GRIT4ステップ <small>for Business</small></h1>"],
+  ['apple-mobile-web-app-title" content="GRIT4ステップ"', 'apple-mobile-web-app-title" content="GRITビジネス"'],
+  ["<h1>GRIT4ステップ</h1>", "<h1>GRIT4ステップ<small>ビジネスコーチ</small></h1>"],
 ];
-const OVERLAY = "public-business";
+const OVERLAY = "public-business-coach";
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 function business(): Plugin {
   let out = "dist";
